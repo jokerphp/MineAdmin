@@ -34,39 +34,39 @@ zh_CN:
   cancel: 取消
   ok: 确定
 zh_TW:
-  mainTitle: 應用管理
-  subTitle: 小程式/程序應用（member_app），新增一條記錄即可對接不同程序
-  appId: 應用標識
-  appName: 應用名稱
-  appType: 應用類型
+  mainTitle: 应用管理
+  subTitle: 小程式/程序应用（member_app），新增一条记录即可对接不同程序
+  appId: 应用标识
+  appName: 应用名称
+  appType: 应用类型
   wechatMiniProgram: 微信小程式
   other: 其他
   wechatAppid: 微信AppID
   wechatSecret: 微信Secret
   wechatSecretKeep: 留空表示不修改
-  status: 狀態
+  status: 状态
   normal: 正常
   disabled: 停用
-  remark: 備註
-  selection: 選擇
+  remark: 备注
+  selection: 选择
   operation: 操作
-  deleteSelected: 批量刪除
-  createdAt: 創建時間
-  add: 新增應用
-  edit: 編輯
-  delete: 刪除
-  addTitle: 新增應用
-  editTitle: 編輯應用
-  deleteConfirm: 確定刪除選中的應用嗎？
-  deleteSuccess: 刪除成功
+  deleteSelected: 批量删除
+  createdAt: 创建时间
+  add: 新增应用
+  edit: 编辑
+  delete: 删除
+  addTitle: 新增应用
+  editTitle: 编辑应用
+  deleteConfirm: 确定删除选中的应用吗？
+  deleteSuccess: 删除成功
   createSuccess: 新增成功
   updateSuccess: 更新成功
   search: 搜索
   reset: 重置
-  searchFold: 展開
+  searchFold: 展开
   searchUnFold: 收起
   cancel: 取消
-  ok: 確定
+  ok: 确定
 en:
   mainTitle: App Management
   subTitle: Mini program applications (member_app)
@@ -247,7 +247,7 @@ async function handleSubmit() {
   dialogLoading.value = true
   try {
     const { id, ...data } = editForm.value
-    // wechat_secret 未填寫表示不修改（後端模型 hidden，不回顯舊值）
+    // wechat_secret 未填写表示不修改（后端模型 hidden，不回显旧值）
     if (data.wechat_secret === '') {
       delete data.wechat_secret
     }

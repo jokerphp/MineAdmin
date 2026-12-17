@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 個人資料 / 上傳 / 首頁用戶數（方案 §6.3、§6.5）。
+ * 个人资料 / 上传 / 首页用户数（方案 §6.3、§6.5）。
  */
 
 namespace Plugin\Zhh\UserCenter\Controller\Api;
@@ -43,9 +43,9 @@ final class ProfileController extends AbstractController
     #[Get(
         path: '/api/v1/user/profile',
         operationId: 'UserCenterProfile',
-        summary: '查看個人資料',
+        summary: '查看个人资料',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Middleware(AccessTokenMiddleware::class)]
     #[ResultResponse(instance: new Result(data: new MemberUserSchema()))]
@@ -59,11 +59,11 @@ final class ProfileController extends AbstractController
     #[Put(
         path: '/api/v1/user/profile',
         operationId: 'UserCenterUpdateProfile',
-        summary: '更新個人資料',
+        summary: '更新个人资料',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
-    #[RequestBody(content: new JsonContent(ref: UpdateProfileRequest::class, title: '更新個人資料'))]
+    #[RequestBody(content: new JsonContent(ref: UpdateProfileRequest::class, title: '更新个人资料'))]
     #[Middleware(AccessTokenMiddleware::class)]
     #[ResultResponse(instance: new Result(data: new MemberUserSchema()))]
     public function updateProfile(UpdateProfileRequest $request): Result
@@ -76,9 +76,9 @@ final class ProfileController extends AbstractController
     #[Post(
         path: '/api/v1/user/upload',
         operationId: 'UserCenterUpload',
-        summary: '上傳頭像/背景圖',
+        summary: '上传头像/背景图',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Middleware(AccessTokenMiddleware::class)]
     #[ResultResponse(instance: new Result(data: ['url' => 'https://example.com/upload/xxx.png']))]
@@ -96,8 +96,8 @@ final class ProfileController extends AbstractController
     #[Get(
         path: '/api/v1/user/user-count',
         operationId: 'UserCenterUserCount',
-        summary: '首頁用戶數（公開）',
-        tags: ['用戶中心']
+        summary: '首页用户数（公开）',
+        tags: ['用户中心']
     )]
     #[ResultResponse(instance: new Result(data: ['count' => 9094]))]
     public function userCount(RequestInterface $request): Result

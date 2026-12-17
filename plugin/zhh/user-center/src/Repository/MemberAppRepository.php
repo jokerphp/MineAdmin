@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 應用註冊表數據倉庫（方案 §6.2 校驗應用合法性、§6.5.3 預熱取啟用應用列表）。
+ * 应用注册表数据仓库（方案 §6.2 校验应用合法性、§6.5.3 预热取启用应用列表）。
  */
 
 namespace Plugin\Zhh\UserCenter\Repository;
@@ -37,7 +37,7 @@ final class MemberAppRepository extends IRepository
     }
 
     /**
-     * 按應用標識取啟用中的應用（登錄時校驗應用合法性，方案 §6.2）。
+     * 按应用标识取启用中的应用（登录时校验应用合法性，方案 §6.2）。
      */
     public function findEnabledByAppId(string $appId): ?MemberApp
     {
@@ -49,7 +49,7 @@ final class MemberAppRepository extends IRepository
     }
 
     /**
-     * 系統默認應用標識（首頁用戶數接口未傳 app_id 時使用，方案 §6.5）。
+     * 系统默认应用标识（首页用户数接口未传 app_id 时使用，方案 §6.5）。
      */
     public function defaultAppId(): string
     {
@@ -60,7 +60,7 @@ final class MemberAppRepository extends IRepository
     }
 
     /**
-     * 啟用中的應用標識列表（用戶數緩存定時預熱用，方案 §6.5.3）。
+     * 启用中的应用标识列表（用户数缓存定时预热用，方案 §6.5.3）。
      *
      * @return string[]
      */

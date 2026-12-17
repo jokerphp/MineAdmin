@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 後台會員管理（方案 §6.4、§8.2）。
+ * 后台会员管理（方案 §6.4、§8.2）。
  */
 
 namespace Plugin\Zhh\UserCenter\Controller\Admin;
@@ -41,9 +41,9 @@ final class MemberController extends AbstractController
     #[Get(
         path: '/admin/user-center/member',
         operationId: 'userCenterMemberPageList',
-        summary: '會員列表',
+        summary: '会员列表',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:member:index')]
     #[PageResponse(instance: MemberUserSchema::class)]
@@ -57,9 +57,9 @@ final class MemberController extends AbstractController
     #[Get(
         path: '/admin/user-center/member/{id}',
         operationId: 'userCenterMemberDetail',
-        summary: '會員詳情',
+        summary: '会员详情',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:member:index')]
     #[ResultResponse(instance: new Result(data: new MemberUserSchema()))]
@@ -71,12 +71,12 @@ final class MemberController extends AbstractController
     #[Put(
         path: '/admin/user-center/member/{id}',
         operationId: 'userCenterMemberUpdate',
-        summary: '更新會員（含停用/啟用）',
+        summary: '更新会员（含停用/启用）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:member:update')]
-    #[RequestBody(content: new JsonContent(ref: MemberRequest::class, title: '更新會員'))]
+    #[RequestBody(content: new JsonContent(ref: MemberRequest::class, title: '更新会员'))]
     #[ResultResponse(instance: new Result())]
     public function update(int $id, MemberRequest $request): Result
     {
@@ -88,9 +88,9 @@ final class MemberController extends AbstractController
     #[Delete(
         path: '/admin/user-center/member',
         operationId: 'userCenterMemberDelete',
-        summary: '刪除會員（批量）',
+        summary: '删除会员（批量）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:member:delete')]
     #[ResultResponse(instance: new Result())]

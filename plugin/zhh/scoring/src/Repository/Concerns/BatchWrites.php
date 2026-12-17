@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 批量數據庫助手（方案 §7.3「不得在循環中操作數據庫」的落地方式）。
- * MineAdmin 的 IRepository 未內置任何批量方法，故由插件 Repository 自行擴展；
- * 底層為 hyperf/database 原生 API：Query\Builder::insert / Model\Builder::update / Db::update。
+ * 批量数据库助手（方案 §7.3「不得在循环中操作数据库」的落地方式）。
+ * MineAdmin 的 IRepository 未内置任何批量方法，故由插件 Repository 自行扩展；
+ * 底层为 hyperf/database 原生 API：Query\Builder::insert / Model\Builder::update / Db::update。
  */
 
 namespace Plugin\Zhh\Scoring\Repository\Concerns;
@@ -16,9 +16,9 @@ use Hyperf\DbConnection\Db;
 trait BatchWrites
 {
     /**
-     * 批量插入：單條 SQL。
+     * 批量插入：单条 SQL。
      *
-     * 注意：繞過模型事件與自動時間戳，$rows 內每行必須自帶 created_at。
+     * 注意：绕过模型事件与自动时间戳，$rows 内每行必须自带 created_at。
      *
      * @param array<int, array<string, mixed>> $rows
      */
@@ -28,14 +28,14 @@ trait BatchWrites
             return 0;
         }
 
-        // Query\Builder::insert() 返回的是 bool，而本方法簽名是 int：
-        // 直接 return 會在 PHP 嚴格類型下拋 TypeError（結算時 batchInsert(): return value must be of type int, true returned），
-        // 故按「成功即寫入的行數」返回。
+        // Query\Builder::insert() 返回的是 bool，而本方法签名是 int：
+        // 直接 return 会在 PHP 严格类型下抛 TypeError（结算时 batchInsert(): return value must be of type int, true returned），
+        // 故按「成功即写入的行数」返回。
         return $this->getQuery()->insert($rows) ? count($rows) : 0;
     }
 
     /**
-     * 批量同值更新：單條 SQL，自動補 updated_at（不觸發模型事件）。
+     * 批量同值更新：单条 SQL，自动补 updated_at（不触发模型事件）。
      *
      * @param array<string, mixed> $where
      * @param array<string, mixed> $data
@@ -46,10 +46,10 @@ trait BatchWrites
     }
 
     /**
-     * 按用戶差異增減分數：單條 UPDATE ... CASE WHEN（方案 §7.3，計分/結算路徑專用）。
+     * 按用户差异增减分数：单条 UPDATE ... CASE WHEN（方案 §7.3，计分/结算路径专用）。
      *
-     * @param int $roomId 房間ID
-     * @param array<int, int|string> $deltas [user_id => ±amount]，正負號寫在值裡（如 '-20'）
+     * @param int $roomId 房间ID
+     * @param array<int, int|string> $deltas [user_id => ±amount]，正负号写在值里（如 '-20'）
      */
     public function adjustScores(int $roomId, array $deltas): int
     {

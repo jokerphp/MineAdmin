@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 會員用戶數據倉庫（方案 §6.2 登錄查/建會員、§6.4 後台列表篩選、§6.5 用戶數統計）。
+ * 会员用户数据仓库（方案 §6.2 登录查/建会员、§6.4 后台列表筛选、§6.5 用户数统计）。
  */
 
 namespace Plugin\Zhh\UserCenter\Repository;
@@ -46,7 +46,7 @@ final class MemberUserRepository extends IRepository
     }
 
     /**
-     * 按 (應用, openid) 取會員（同一 openid 不重複建號，方案 §6.2）。
+     * 按 (应用, openid) 取会员（同一 openid 不重复建号，方案 §6.2）。
      */
     public function findByOpenid(string $appId, string $openid): ?MemberUser
     {
@@ -58,7 +58,7 @@ final class MemberUserRepository extends IRepository
     }
 
     /**
-     * 批量刪除前取涉及到的應用標識（用於逐應用失效用戶數緩存，方案 §6.5.2）。
+     * 批量删除前取涉及到的应用标识（用于逐应用失效用户数缓存，方案 §6.5.2）。
      *
      * @param int[] $ids
      * @return string[]
@@ -73,7 +73,7 @@ final class MemberUserRepository extends IRepository
     }
 
     /**
-     * 首頁用戶數統計：按 app_id 過濾 + 排除停用會員（方案 §6.5.4 統計口徑）。
+     * 首页用户数统计：按 app_id 过滤 + 排除停用会员（方案 §6.5.4 统计口径）。
      */
     public function countEnabledByApp(string $appId): int
     {
@@ -84,7 +84,7 @@ final class MemberUserRepository extends IRepository
     }
 
     /**
-     * 定時預熱用：一次 GROUP BY 聚合查出各應用人數（方案 §6.5.3，禁止在循環內逐應用 count()）。
+     * 定时预热用：一次 GROUP BY 聚合查出各应用人数（方案 §6.5.3，禁止在循环内逐应用 count()）。
      *
      * @param string[] $appIds
      * @return array<string, int|string>

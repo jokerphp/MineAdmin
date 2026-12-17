@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房間業務服務（方案 §7.3）：創建、加入（含單獨結算後重入）、離開、詳情、邀請。
+ * 房间业务服务（方案 §7.3）：创建、加入（含单独结算后重入）、离开、详情、邀请。
  */
 
 namespace Plugin\Zhh\Scoring\Service;
@@ -39,17 +39,17 @@ use Plugin\Zhh\UserCenter\Support\WechatClient;
 final class RoomService extends IService
 {
     /**
-     * 房號長度（方案 §5.2：6~8 位）
+     * 房号长度（方案 §5.2：6~8 位）
      */
     private const ROOM_NO_LENGTH = 6;
 
     /**
-     * 每次生成的房號候選數（一次 whereIn 查重，避免循環內查庫）
+     * 每次生成的房号候选数（一次 whereIn 查重，避免循环内查库）
      */
     private const ROOM_NO_CANDIDATES = 5;
 
     /**
-     * 房號字符集：排除易混淆的 0/O/1/I
+     * 房号字符集：排除易混淆的 0/O/1/I
      */
     private const ROOM_NO_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -68,8 +68,8 @@ final class RoomService extends IService
     ) {}
 
     /**
-     * 首次計分時創建對局記錄並回填房間（方案 §7.3 開始對局）：
-     * 單獨結算與整局結算都寫入同一個 battle_id，保證對帳完整。
+     * 首次计分时创建对局记录并回填房间（方案 §7.3 开始对局）：
+     * 单独结算与整局结算都写入同一个 battle_id，保证对帐完整。
      */
     public function ensureBattle(Room $room, int $ownerId): int
     {
@@ -95,11 +95,11 @@ final class RoomService extends IService
     }
 
     /**
-     * 創建房間並讓房主自動入房（方案 §7.3 創建房間）。
+     * 创建房间并让房主自动入房（方案 §7.3 创建房间）。
      *
-     * 方法名不可用 `create`：本類繼承 `App\Service\IService`，其 `create(array $data): mixed`
-     * 為框架 CRUD 契約，子類以 `int $uid` 覆寫會因參數型別不相容而致命（PHP Fatal error）。
-     * 與 `MemberAppService::createApp/updateApp/deleteApps` 的命名慣例一致。
+     * 方法名不可用 `create`：本类继承 `App\Service\IService`，其 `create(array $data): mixed`
+     * 为框架 CRUD 契约，子类以 `int $uid` 覆写会因参数型别不相容而致命（PHP Fatal error）。
+     * 与 `MemberAppService::createApp/updateApp/deleteApps` 的命名惯例一致。
      *
      * @return array{room_id: int, room_no: string}
      */
@@ -127,8 +127,8 @@ final class RoomService extends IService
                 'joined_at' => date('Y-m-d H:i:s'),
             ]);
 
-            // 建房即進房：寫入「XXX 進入了房間」系統事件（與 join 一致，房間頁聊天區可見）
-            $this->writeEvent($room, RoomEventType::JOIN, $uid, (string) $profile['nickname'], '創建房間');
+            // 建房即进房：写入「XXX 进入了房间」系统事件（与 join 一致，房间页聊天区可见）
+            $this->writeEvent($room, RoomEventType::JOIN, $uid, (string) $profile['nickname'], '创建房间');
 
             $this->roomPush->pushRoomUpdate((int) $room->id, 1);
 
@@ -137,8 +137,8 @@ final class RoomService extends IService
     }
 
     /**
-     * 加入房間（方案 §7.3 加入房間）：
-     * 首次加入建行；已單獨結算/已退出者復用原行並把分數歸零重新累計。
+     * 加入房间（方案 §7.3 加入房间）：
+     * 首次加入建行；已单独结算/已退出者复用原行并把分数归零重新累计。
      *
      * @return array{room_id: int, room_no: string, rejoined: bool}
      */
@@ -147,14 +147,14 @@ final class RoomService extends IService
         return Db::transaction(function () use ($uid, $roomNo) {
             $found = $this->repository->findByRoomNo($roomNo);
             if (! $found instanceof Room) {
-                throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+                throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
             }
 
-            // 行鎖：與計分/結算互斥（方案 §7.3 併發處理）
+            // 行锁：与计分/结算互斥（方案 §7.3 并发处理）
             /** @var Room $room */
             $room = $this->repository->lockForUpdate((int) $found->id);
             if ((int) $room->status >= RoomStatus::SETTLED) {
-                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '該房間已結束');
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '该房间已结束');
             }
 
             $member = $this->roomMemberRepository->lockForUpdate([
@@ -167,7 +167,7 @@ final class RoomService extends IService
             }
 
             if ($this->roomMemberRepository->countActive((int) $room->id) >= (int) $room->member_limit) {
-                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '房間人數已滿');
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '房间人数已满');
             }
 
             $profile = $this->memberProfile($uid);
@@ -189,7 +189,7 @@ final class RoomService extends IService
                 return ['room_id' => (int) $room->id, 'room_no' => (string) $room->room_no, 'rejoined' => false];
             }
 
-            // 重入：status 2（已單獨結算）/ 1（已退出）→ 復用該行，分數歸零、重新排隊接管順序（方案 §7.3 重入規則）
+            // 重入：status 2（已单独结算）/ 1（已退出）→ 复用该行，分数归零、重新排队接管顺序（方案 §7.3 重入规则）
             $this->roomMemberRepository->updateById($member->id, [
                 'nickname' => $profile['nickname'],
                 'avatar' => $profile['avatar'],
@@ -207,8 +207,8 @@ final class RoomService extends IService
     }
 
     /**
-     * 離開房間（方案 §7.3 離開房間與房主接管）：
-     * 有未清算餘額時不允許直接離場（須「結算並離開」）；房主離開則自動移交。
+     * 离开房间（方案 §7.3 离开房间与房主接管）：
+     * 有未清算余额时不允许直接离场（须「结算并离开」）；房主离开则自动移交。
      */
     public function leave(int $uid, int $roomId): void
     {
@@ -216,7 +216,7 @@ final class RoomService extends IService
             /** @var null|Room $room */
             $room = $this->repository->lockForUpdate($roomId);
             if (! $room instanceof Room) {
-                throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+                throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
             }
 
             $member = $this->roomMemberRepository->lockForUpdate([
@@ -224,12 +224,12 @@ final class RoomService extends IService
                 'user_id' => $uid,
             ]);
             if (! $member instanceof RoomMember || (int) $member->status !== RoomMemberStatus::IN) {
-                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '您不在該房間或已結算');
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '您不在该房间或已结算');
             }
 
-            // 離房約束（方案 §7.3 v1.3）：尚有未清算餘額不得直接離場，避免在房池零和被破壞
+            // 离房约束（方案 §7.3 v1.3）：尚有未清算余额不得直接离场，避免在房池零和被破坏
             if (bccomp((string) $member->score, '0', 2) !== 0) {
-                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '尚有未清算餘額，請使用「結算並離開」');
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '尚有未清算余额，请使用「结算并离开」');
             }
 
             $this->roomMemberRepository->updateById($member->id, [
@@ -249,7 +249,7 @@ final class RoomService extends IService
     }
 
     /**
-     * 房間詳情（方案 §7.2：成員 + 當前分數 + 輪次 + 版本號）。
+     * 房间详情（方案 §7.2：成员 + 当前分数 + 轮次 + 版本号）。
      *
      * @return array<string, mixed>
      */
@@ -257,7 +257,7 @@ final class RoomService extends IService
     {
         $room = $this->repository->findById($roomId);
         if (! $room instanceof Room) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
         }
 
         $this->ensureMember($roomId, $uid);
@@ -265,8 +265,8 @@ final class RoomService extends IService
         $finished = (int) $room->status >= RoomStatus::SETTLED;
         $battleId = (int) ($room->current_battle_id ?? 0);
 
-        // 已結束：成員全部為「已結算」且分數已清零，改為返回全體成員 + 對局快照合計作為最終得分，
-        // 這樣從「我的戰績」進入結束的房間時，成員卡片與過程流仍能正常展示。
+        // 已结束：成员全部为「已结算」且分数已清零，改为返回全体成员 + 对局快照合计作为最终得分，
+        // 这样从「我的战绩」进入结束的房间时，成员卡片与过程流仍能正常展示。
         $source = $finished
             ? $this->roomMemberRepository->listByRoom($roomId)
             : $this->roomMemberRepository->activeList($roomId);
@@ -296,7 +296,7 @@ final class RoomService extends IService
                 'current_round' => (int) $room->current_round,
                 'current_battle_id' => $room->current_battle_id === null ? null : (int) $room->current_battle_id,
                 'score_version' => (int) $room->score_version,
-                // 當前對局茶水費合計（房間頁頂部實時展示；原本只在結算時回填到 battle，導致頁面一直顯示 0）
+                // 当前对局茶水费合计（房间页顶部实时展示；原本只在结算时回填到 battle，导致页面一直显示 0）
                 'tea_fee_total' => $this->currentTeaFeeTotal($room),
             ],
             'members' => $members,
@@ -304,7 +304,7 @@ final class RoomService extends IService
     }
 
     /**
-     * 當前對局茶水費合計（record_type=2 求和）：未開局（無 battle）時為 0。
+     * 当前对局茶水费合计（record_type=2 求和）：未开局（无 battle）时为 0。
      */
     private function currentTeaFeeTotal(Room $room): string
     {
@@ -314,9 +314,9 @@ final class RoomService extends IService
     }
 
     /**
-     * 我的戰績列表（方案 §9.6）：列出「我創建或進入過」的全部房間，按最近參與倒序。
+     * 我的战绩列表（方案 §9.6）：列出「我创建或进入过」的全部房间，按最近参与倒序。
      *
-     * 已結束的房間帶 battle_id（前端可打開結算排行榜）；未結束的房間前端顯示「對戰中」並可直接返回房間。
+     * 已结束的房间带 battle_id（前端可打开结算排行榜）；未结束的房间前端显示「对战中」并可直接返回房间。
      *
      * @return array<string, mixed>
      */
@@ -331,7 +331,7 @@ final class RoomService extends IService
 
         $rooms = $this->repository->mapByIds($roomIds);
 
-        // 我的得分：一次 GROUP BY 查這一頁涉及對局的快照和（禁止循環內查庫，方案 §1.3）
+        // 我的得分：一次 GROUP BY 查这一页涉及对局的快照和（禁止循环内查库，方案 §1.3）
         $battleIds = [];
         foreach ($rooms as $room) {
             if (! empty($room['current_battle_id'])) {
@@ -345,7 +345,7 @@ final class RoomService extends IService
             $roomId = (int) $row['room_id'];
             $room = $rooms[$roomId] ?? null;
             if ($room === null) {
-                // 房間已被刪除：不列入戰績
+                // 房间已被删除：不列入战绩
                 continue;
             }
 
@@ -360,7 +360,7 @@ final class RoomService extends IService
                 'finished' => $finished,
                 'is_owner' => (int) $row['role'] === 1,
                 'battle_id' => $battleId,
-                // 已結束：本人在該對局的快照累計；未結束：當前未清算餘額
+                // 已结束：本人在该对局的快照累计；未结束：当前未清算余额
                 'my_score' => $finished ? (string) ($myScores[$battleId] ?? '0.00') : (string) $row['score'],
                 'joined_at' => (string) ($row['joined_at'] ?? ''),
                 'finished_at' => $room['finished_at'] ?? null,
@@ -371,9 +371,9 @@ final class RoomService extends IService
     }
 
     /**
-     * 我最近一個「未結束」的房間（首頁/我的頁「對戰中」懸浮條用）。
+     * 我最近一个「未结束」的房间（首页/我的页「对战中」悬浮条用）。
      *
-     * 按建房/加入順序倒序取第一個 status < 已結算的房間 —— 與「最後點開了哪個戰績」無關。
+     * 按建房/加入顺序倒序取第一个 status < 已结算的房间 —— 与「最后点开了哪个战绩」无关。
      *
      * @return array{room_id: int, room_no: string}
      */
@@ -400,7 +400,7 @@ final class RoomService extends IService
     }
 
     /**
-     * 房間邀請（方案 §7.3 房間邀請）：房號 + 小程序碼圖 + 分享文案。
+     * 房间邀请（方案 §7.3 房间邀请）：房号 + 小程序码图 + 分享文案。
      *
      * @return array{room_no: string, qr_url: string, share_title: string}
      */
@@ -408,17 +408,17 @@ final class RoomService extends IService
     {
         $room = $this->repository->findById($roomId);
         if (! $room instanceof Room) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
         }
 
-        // 權限：僅房間成員可查看邀請碼（方案 §7.3）
+        // 权限：仅房间成员可查看邀请码（方案 §7.3）
         $this->ensureMember($roomId, $uid);
 
         $member = $this->memberUserRepository->findById($uid);
         $appId = $member instanceof MemberUser ? (string) $member->app_id : '';
         $app = $appId === '' ? null : $this->memberAppRepository->findEnabledByAppId($appId);
         if ($app === null) {
-            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '應用不存在或已停用');
+            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '应用不存在或已停用');
         }
 
         $roomNo = (string) $room->room_no;
@@ -426,28 +426,28 @@ final class RoomService extends IService
         return [
             'room_no' => $roomNo,
             'qr_url' => $this->wechatClient->getUnlimitedQRCode($app, 'r=' . $roomNo, 'pages/index/index', $roomNo),
-            'share_title' => '來打牌記賬一起記分（房號 ' . $roomNo . '）',
+            'share_title' => '来打牌记账一起记分（房号 ' . $roomNo . '）',
         ];
     }
 
     /**
-     * 校驗當前用戶是該房間的有效成員（status=0 在房 / 2 已單獨結算）。
+     * 校验当前用户是该房间的有效成员（status=0 在房 / 2 已单独结算）。
      */
     public function ensureMember(int $roomId, int $uid): RoomMember
     {
         $member = $this->roomMemberRepository->findByRoomAndUser($roomId, $uid);
         if (! $member instanceof RoomMember || (int) $member->status === RoomMemberStatus::LEFT) {
-            throw new BusinessException(ResultCode::FORBIDDEN, '您不是該房間成員');
+            throw new BusinessException(ResultCode::FORBIDDEN, '您不是该房间成员');
         }
 
         return $member;
     }
 
     /**
-     * 房主接管；無可接管成員時觸發整局結算（方案 §7.3 接管規則）。
+     * 房主接管；无可接管成员时触发整局结算（方案 §7.3 接管规则）。
      *
-     * SettleService 經容器延遲解析：RoomService（離開）與 SettleService（單獨結算）互相需要，
-     * 構造注入會形成循環依賴，故延遲到調用點再取。
+     * SettleService 经容器延迟解析：RoomService（离开）与 SettleService（单独结算）互相需要，
+     * 构造注入会形成循环依赖，故延迟到调用点再取。
      */
     private function transferOwnerOrSettle(Room $room, int $ownerId): void
     {
@@ -455,7 +455,7 @@ final class RoomService extends IService
             return;
         }
 
-        // 此時 room.owner_id 仍為原房主，settle 的房主校驗可通過（方案 §7.3 已註明）
+        // 此时 room.owner_id 仍为原房主，settle 的房主校验可通过（方案 §7.3 已注明）
         ApplicationContext::getContainer()->get(SettleService::class)->settle($ownerId, (int) $room->id);
     }
 
@@ -473,7 +473,7 @@ final class RoomService extends IService
     }
 
     /**
-     * 生成未被佔用的房號：一次生成多個候選 + 一次 whereIn 查重（禁止循環內查庫，方案 §1.3）。
+     * 生成未被占用的房号：一次生成多个候选 + 一次 whereIn 查重（禁止循环内查库，方案 §1.3）。
      */
     private function generateUniqueRoomNo(): string
     {
@@ -484,7 +484,7 @@ final class RoomService extends IService
 
         $free = array_values(array_diff($candidates, $this->repository->existingRoomNos($candidates)));
         if ($free === []) {
-            throw new BusinessException(ResultCode::FAIL, '房號生成失敗，請重試');
+            throw new BusinessException(ResultCode::FAIL, '房号生成失败，请重试');
         }
 
         return $free[0];

@@ -1,5 +1,5 @@
 /**
- * 計分業務 - 房間管理接口（方案 §7.4）
+ * 计分业务 - 房间管理接口（方案 §7.4）
  */
 import type { PageList, ResponseStruct } from '#/global'
 

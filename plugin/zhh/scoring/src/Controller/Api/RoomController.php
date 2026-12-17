@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房間接口（方案 §7.2）：創建/加入/詳情/離開/邀請。
+ * 房间接口（方案 §7.2）：创建/加入/详情/离开/邀请。
  */
 
 namespace Plugin\Zhh\Scoring\Controller\Api;
@@ -37,9 +37,9 @@ final class RoomController extends AbstractController
     #[Post(
         path: '/api/v1/room/create',
         operationId: 'ScoringRoomCreate',
-        summary: '創建房間',
+        summary: '创建房间',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['room_id' => 1, 'room_no' => 'AB23CD']))]
     public function create(): Result
@@ -50,11 +50,11 @@ final class RoomController extends AbstractController
     #[Post(
         path: '/api/v1/room/join',
         operationId: 'ScoringRoomJoin',
-        summary: '加入房間',
+        summary: '加入房间',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
-    #[RequestBody(content: new JsonContent(ref: JoinRoomRequest::class, title: '加入房間'))]
+    #[RequestBody(content: new JsonContent(ref: JoinRoomRequest::class, title: '加入房间'))]
     #[ResultResponse(instance: new Result(data: ['room_id' => 1, 'room_no' => 'AB23CD', 'rejoined' => false]))]
     public function join(JoinRoomRequest $request): Result
     {
@@ -66,9 +66,9 @@ final class RoomController extends AbstractController
     #[Get(
         path: '/api/v1/room/info',
         operationId: 'ScoringRoomInfo',
-        summary: '房間詳情',
+        summary: '房间详情',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['room' => [], 'members' => []]))]
     public function info(RoomIdRequest $request): Result
@@ -81,9 +81,9 @@ final class RoomController extends AbstractController
     #[Get(
         path: '/api/v1/room/active',
         operationId: 'ScoringRoomActive',
-        summary: '我當前未結束的房間（首頁/我的懸浮條）',
+        summary: '我当前未结束的房间（首页/我的悬浮条）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['room_id' => 1, 'room_no' => 'AB23CD']))]
     public function active(): Result
@@ -96,9 +96,9 @@ final class RoomController extends AbstractController
     #[Get(
         path: '/api/v1/room/my-rooms',
         operationId: 'ScoringRoomMyRooms',
-        summary: '我的房間列表（創建或進入過的房間，我的戰績列表）',
+        summary: '我的房间列表（创建或进入过的房间，我的战绩列表）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['list' => [], 'total' => 0]))]
     public function myRooms(RequestInterface $request): Result
@@ -115,11 +115,11 @@ final class RoomController extends AbstractController
     #[Post(
         path: '/api/v1/room/leave',
         operationId: 'ScoringRoomLeave',
-        summary: '離開房間（房主自動移交）',
+        summary: '离开房间（房主自动移交）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
-    #[RequestBody(content: new JsonContent(ref: RoomIdRequest::class, title: '離開房間'))]
+    #[RequestBody(content: new JsonContent(ref: RoomIdRequest::class, title: '离开房间'))]
     #[ResultResponse(instance: new Result())]
     public function leave(RoomIdRequest $request): Result
     {
@@ -131,11 +131,11 @@ final class RoomController extends AbstractController
     #[Get(
         path: '/api/v1/room/invite',
         operationId: 'ScoringRoomInvite',
-        summary: '房間邀請（房號 + 小程序碼）',
+        summary: '房间邀请（房号 + 小程序码）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
-    #[ResultResponse(instance: new Result(data: ['room_no' => 'AB23CD', 'qr_url' => 'https://example.com/qr.png', 'share_title' => '來打牌記賬一起記分（房號 AB23CD）']))]
+    #[ResultResponse(instance: new Result(data: ['room_no' => 'AB23CD', 'qr_url' => 'https://example.com/qr.png', 'share_title' => '来打牌记账一起记分（房号 AB23CD）']))]
     public function invite(RoomIdRequest $request): Result
     {
         return $this->success(

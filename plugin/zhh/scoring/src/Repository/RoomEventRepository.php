@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房間系統事件數據倉庫（方案 §7.3 過程時間線）。
+ * 房间系统事件数据仓库（方案 §7.3 过程时间线）。
  */
 
 namespace Plugin\Zhh\Scoring\Repository;
@@ -41,7 +41,7 @@ final class RoomEventRepository extends IRepository
     }
 
     /**
-     * 對局全部系統事件，按時間升序（與流水合併成過程時間線，方案 §7.3）。
+     * 对局全部系统事件，按时间升序（与流水合并成过程时间线，方案 §7.3）。
      */
     public function listByBattle(int $battleId): Collection
     {
@@ -52,10 +52,10 @@ final class RoomEventRepository extends IRepository
     }
 
     /**
-     * 房間過程時間線用的事件：本對局事件 + 開局前的房間事件（battle_id 為空，如建房/首次進房）。
+     * 房间过程时间线用的事件：本对局事件 + 开局前的房间事件（battle_id 为空，如建房/首次进房）。
      *
-     * 開局前寫入的事件 battle_id 為 null，若只按 battle_id 過濾會漏掉，
-     * 導致「XXX 進入了房間」在房間頁看不到。
+     * 开局前写入的事件 battle_id 为 null，若只按 battle_id 过滤会漏掉，
+     * 导致「XXX 进入了房间」在房间页看不到。
      */
     public function listForRoom(int $roomId, int $battleId): Collection
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 對局/戰績主表模型（方案 §5.2 scoring_battle）。
+ * 对局/战绩主表模型（方案 §5.2 scoring_battle）。
  */
 
 namespace Plugin\Zhh\Scoring\Model;
@@ -13,15 +13,15 @@ use Carbon\Carbon;
 use Hyperf\DbConnection\Model\Model;
 
 /**
- * @property int $id 主鍵
- * @property int $room_id 來源房間ID
- * @property string $room_no 房號冗余
+ * @property int $id 主键
+ * @property int $room_id 来源房间ID
+ * @property string $room_no 房号冗余
  * @property int $owner_id 房主
- * @property int $status 狀態:0=進行中,1=已結束,2=異常作廢
- * @property int $total_rounds 總輪次
- * @property string $tea_fee_total 茶水費合計
- * @property null|Carbon $started_at 開始時間
- * @property null|Carbon $finished_at 結束時間
+ * @property int $status 状态:0=进行中,1=已结束,2=异常作废
+ * @property int $total_rounds 总轮次
+ * @property string $tea_fee_total 茶水费合计
+ * @property null|Carbon $started_at 开始时间
+ * @property null|Carbon $finished_at 结束时间
  */
 final class Battle extends Model
 {

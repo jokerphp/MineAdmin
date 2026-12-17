@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 加入房間驗證（方案 §7.2）。
+ * 加入房间验证（方案 §7.2）。
  */
 
 namespace Plugin\Zhh\Scoring\Request\Api;
@@ -26,7 +26,7 @@ class JoinRoomRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'room_no' => '房號',
+            'room_no' => '房号',
         ];
     }
 }

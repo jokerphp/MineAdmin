@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 更新個人資料驗證（規則與前端對齊，方案 §6.3）。
+ * 更新个人资料验证（规则与前端对齐，方案 §6.3）。
  */
 
 namespace Plugin\Zhh\UserCenter\Request\Api;
@@ -16,7 +16,7 @@ use Plugin\Zhh\UserCenter\Schema\MemberUserSchema;
 
 #[FormRequestAnnotation(
     schema: MemberUserSchema::class,
-    title: '更新個人資料',
+    title: '更新个人资料',
     only: ['nickname', 'gender', 'bio', 'avatar', 'background']
 )]
 class UpdateProfileRequest extends FormRequest
@@ -37,11 +37,11 @@ class UpdateProfileRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'nickname' => '昵稱',
-            'gender' => '性別',
-            'bio' => '簡介',
-            'avatar' => '頭像',
-            'background' => '背景圖',
+            'nickname' => '昵称',
+            'gender' => '性别',
+            'bio' => '简介',
+            'avatar' => '头像',
+            'background' => '背景图',
         ];
     }
 }

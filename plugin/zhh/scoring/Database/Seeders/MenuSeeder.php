@@ -4,11 +4,11 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 計分業務插件菜單與權限初始化（方案 §8.3）。
+ * 计分业务插件菜单与权限初始化（方案 §8.3）。
  *
- * 注意 `component` 的寫法：web/src/store/modules/useRouteStore.ts 用 import.meta.glob
- * 掃描 plugins 目錄下的 views 文件，並拼成 `../../plugins/${component}${meta.componentSuffix ?? '.vue'}`，
- * 因此這裡必須寫成 `zhh/scoring/views/room/index`（不帶 plugins/ 前綴、不帶 .vue 後綴）。
+ * 注意 `component` 的写法：web/src/store/modules/useRouteStore.ts 用 import.meta.glob
+ * 扫描 plugins 目录下的 views 文件，并拼成 `../../plugins/${component}${meta.componentSuffix ?? '.vue'}`，
+ * 因此这里必须写成 `zhh/scoring/views/room/index`（不带 plugins/ 前缀、不带 .vue 后缀）。
  */
 
 use App\Model\Permission\Menu;
@@ -39,7 +39,7 @@ class MenuSeeder extends Seeder
                 'name' => 'scoring',
                 'path' => '/scoring',
                 'meta' => new Meta([
-                    'title' => '打牌記賬',
+                    'title' => '打牌记账',
                     'icon' => 'solar:home-smile-bold',
                     'type' => 'M',
                     'hidden' => 0,
@@ -54,7 +54,7 @@ class MenuSeeder extends Seeder
                         'path' => '/scoring/room',
                         'component' => 'zhh/scoring/views/room/index',
                         'meta' => new Meta([
-                            'title' => '房間管理',
+                            'title' => '房间管理',
                             'icon' => 'solar:home-smile-bold',
                             'type' => 'M',
                             'hidden' => 0,
@@ -66,7 +66,7 @@ class MenuSeeder extends Seeder
                         'children' => [
                             [
                                 'name' => 'scoring:room:index',
-                                'meta' => new Meta(['title' => '房間列表', 'type' => 'B']),
+                                'meta' => new Meta(['title' => '房间列表', 'type' => 'B']),
                             ],
                         ],
                     ],
@@ -84,7 +84,7 @@ class MenuSeeder extends Seeder
             }
             $_v['parent_id'] = $parent_id;
 
-            // 冪等：同名菜單已存在則復用，避免重複安裝產生重複菜單
+            // 幂等：同名菜单已存在则复用，避免重复安装产生重复菜单
             $menu = Menu::query()->where('name', $_v['name'])->first();
             if ($menu === null) {
                 $menu = Menu::create(array_merge(self::BASE_DATA, $_v));

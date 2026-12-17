@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 首頁用戶數緩存（方案 §6.5）：緩存鍵 uc:user_count:{app_id}，
- * 讀路徑 O(1) GET、永不回源；命中判定必須用 false，"0" 是合法值（方案 §6.5.1 問題 1）。
+ * 首页用户数缓存（方案 §6.5）：缓存键 uc:user_count:{app_id}，
+ * 读路径 O(1) GET、永不回源；命中判定必须用 false，"0" 是合法值（方案 §6.5.1 问题 1）。
  */
 
 namespace Plugin\Zhh\UserCenter\Support;
@@ -17,14 +17,14 @@ final class UserCountCache
     private const PREFIX = 'uc:user_count:';
 
     /**
-     * 單飛鎖存活時間（秒），防止鎖未釋放時永久阻塞
+     * 单飞锁存活时间（秒），防止锁未释放时永久阻塞
      */
     private const LOCK_TTL = 10;
 
     public function __construct(private readonly Redis $redis) {}
 
     /**
-     * 讀取緩存值；未命中返回 false（注意不能用 ! $cached 判斷）。
+     * 读取缓存值；未命中返回 false（注意不能用 ! $cached 判断）。
      */
     public function get(string $appId): int|false
     {
@@ -34,7 +34,7 @@ final class UserCountCache
     }
 
     /**
-     * 擊穿降級用的舊值（無則 0）。
+     * 击穿降级用的旧值（无则 0）。
      */
     public function stale(string $appId): int
     {
@@ -42,7 +42,7 @@ final class UserCountCache
     }
 
     /**
-     * 搶佔單飛鎖：同一時刻僅一個請求回源，其餘返回舊值。
+     * 抢占单飞锁：同一时刻仅一个请求回源，其余返回旧值。
      */
     public function lock(string $appId): bool
     {
@@ -55,7 +55,7 @@ final class UserCountCache
     }
 
     /**
-     * 寫入緩存：同時更新降級舊值；不設 TTL，失效由寫操作與定時預熱驅動（方案 §6.5.2）。
+     * 写入缓存：同时更新降级旧值；不设 TTL，失效由写操作与定时预热驱动（方案 §6.5.2）。
      */
     public function put(string $appId, int $count): void
     {
@@ -64,7 +64,7 @@ final class UserCountCache
     }
 
     /**
-     * 寫操作即時失效：僅刪主鍵，保留 :stale 作為回源期間的降級值。
+     * 写操作即时失效：仅删主键，保留 :stale 作为回源期间的降级值。
      */
     public function forget(string $appId): void
     {

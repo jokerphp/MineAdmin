@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 計分驗證（方案 §7.3）：amount 恆為正，轉賬方向由「操作人（付款方）→ target_user_id（收款方）」決定。
+ * 计分验证（方案 §7.3）：amount 恒为正，转账方向由「操作人（付款方）→ target_user_id（收款方）」决定。
  */
 
 namespace Plugin\Zhh\Scoring\Request\Api;
@@ -29,10 +29,10 @@ class RecordRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'room_id' => '房間ID',
-            'target_user_id' => '收款方用戶ID',
+            'room_id' => '房间ID',
+            'target_user_id' => '收款方用户ID',
             'amount' => '分值',
-            'remark' => '備註',
+            'remark' => '备注',
         ];
     }
 }

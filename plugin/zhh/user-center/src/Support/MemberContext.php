@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 當前登錄會員上下文（方案 §12 接口越權）：身份一律取自 JWT 的 uid，不信賴客戶端傳參。
- * 說明：受限於 vendor 未安裝、無法核實自定義 claim 支持情況，app_id 不寫入 claim，
- * 統一由 token 的 uid 反查 member_user 得到（見方案 §6.2 JWT 簽發的落地說明）。
+ * 当前登录会员上下文（方案 §12 接口越权）：身份一律取自 JWT 的 uid，不信赖客户端传参。
+ * 说明：受限于 vendor 未安装、无法核实自定义 claim 支持情况，app_id 不写入 claim，
+ * 统一由 token 的 uid 反查 member_user 得到（见方案 §6.2 JWT 签发的落地说明）。
  */
 
 namespace Plugin\Zhh\UserCenter\Support;
@@ -28,7 +28,7 @@ final class MemberContext
     public function __construct(private readonly MemberUserRepository $memberUserRepository) {}
 
     /**
-     * 當前會員 ID（JWT uid claim）。
+     * 当前会员 ID（JWT uid claim）。
      */
     public function id(): int
     {
@@ -51,14 +51,14 @@ final class MemberContext
     }
 
     /**
-     * 取當前會員，不存在或已停用時拋出 401。
+     * 取当前会员，不存在或已停用时抛出 401。
      */
     public function userOrFail(): MemberUser
     {
         $user = $this->user();
 
         if (! $user instanceof MemberUser || (int) $user->status !== 1) {
-            throw new BusinessException(ResultCode::UNAUTHORIZED, '會員不存在或已停用');
+            throw new BusinessException(ResultCode::UNAUTHORIZED, '会员不存在或已停用');
         }
 
         return $user;

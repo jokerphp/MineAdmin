@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 計分/支出流水數據倉庫（方案 §7.3、§7.4 對帳）。
+ * 计分/支出流水数据仓库（方案 §7.3、§7.4 对帐）。
  */
 
 namespace Plugin\Zhh\Scoring\Repository;
@@ -42,7 +42,7 @@ final class RecordRepository extends IRepository
     }
 
     /**
-     * 對局全部流水，按時間升序（對局詳情過程還原用，方案 §7.3）。
+     * 对局全部流水，按时间升序（对局详情过程还原用，方案 §7.3）。
      */
     public function listByBattle(int $battleId): Collection
     {
@@ -53,7 +53,7 @@ final class RecordRepository extends IRepository
     }
 
     /**
-     * 各房間的流水數（後台房間列表行內展示，一次 GROUP BY，方案 §7.4）。
+     * 各房间的流水数（后台房间列表行内展示，一次 GROUP BY，方案 §7.4）。
      *
      * @param int[] $roomIds
      * @return array<int, int>
@@ -73,7 +73,7 @@ final class RecordRepository extends IRepository
     }
 
     /**
-     * 房間全部流水，按時間升序（後台房間詳情聚合展示，方案 §7.4）。
+     * 房间全部流水，按时间升序（后台房间详情聚合展示，方案 §7.4）。
      */
     public function listByRoom(int $roomId): Collection
     {
@@ -84,9 +84,9 @@ final class RecordRepository extends IRepository
     }
 
     /**
-     * 各成員茶水費（record_type=2 合計）：一次 GROUP BY，禁止循環內逐人 count/sum（方案 §1.3）。
+     * 各成员茶水费（record_type=2 合计）：一次 GROUP BY，禁止循环内逐人 count/sum（方案 §1.3）。
      *
-     * @return array<int, string> [user_id => 茶水費]
+     * @return array<int, string> [user_id => 茶水费]
      */
     public function teaFeeByUser(int $battleId): array
     {
@@ -100,7 +100,7 @@ final class RecordRepository extends IRepository
     }
 
     /**
-     * 對局茶水費合計（回填 scoring_battle.tea_fee_total，方案 §7.3）。
+     * 对局茶水费合计（回填 scoring_battle.tea_fee_total，方案 §7.3）。
      */
     public function teaFeeTotalByBattle(int $battleId): string
     {

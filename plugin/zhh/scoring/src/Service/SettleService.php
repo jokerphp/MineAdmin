@@ -4,13 +4,13 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 結算服務（方案 §7.3）：整局結算 / 單獨結算 + 淨額清算（computeTransfers）+ 戰績快照。
+ * 结算服务（方案 §7.3）：整局结算 / 单独结算 + 净额清算（computeTransfers）+ 战绩快照。
  *
- * 關鍵約束：
- * 1. 快照/排名/勝負一律用**修正分**（餘額 + 本段清算淨流入），清算轉賬一律用**餘額**；
- * 2. **先快照、後清算**（computeTransfers 依餘額計算，與修正分互不干擾）；
- * 3. 禁止循環內操作數據庫：循環只組裝數組，出循環一次 batchInsert / 一次 UPDATE ... CASE；
- * 4. 併發：事務內 `lockForUpdate(room)` 串行化，重複結算冪等返回（冪等先於權限校驗）。
+ * 关键约束：
+ * 1. 快照/排名/胜负一律用**修正分**（余额 + 本段清算净流入），清算转账一律用**余额**；
+ * 2. **先快照、后清算**（computeTransfers 依余额计算，与修正分互不干扰）；
+ * 3. 禁止循环内操作数据库：循环只组装数组，出循环一次 batchInsert / 一次 UPDATE ... CASE；
+ * 4. 并发：事务内 `lockForUpdate(room)` 串行化，重复结算幂等返回（幂等先于权限校验）。
  */
 
 namespace Plugin\Zhh\Scoring\Service;
@@ -54,7 +54,7 @@ final class SettleService extends IService
     ) {}
 
     /**
-     * 整局結算（方案 §7.3）：全員快照 + 淨額清算 + 分數歸零 + 標記結束。
+     * 整局结算（方案 §7.3）：全员快照 + 净额清算 + 分数归零 + 标记结束。
      *
      * @return array<string, mixed>
      */
@@ -63,22 +63,22 @@ final class SettleService extends IService
         return Db::transaction(function () use ($uid, $roomId) {
             $room = $this->roomRepository->lockForUpdate($roomId);
             if (! $room instanceof Room) {
-                throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+                throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
             }
 
-            // 冪等必須先於權限校驗（方案 §7.3 併發結算處理）
+            // 幂等必须先于权限校验（方案 §7.3 并发结算处理）
             if ((int) $room->status >= RoomStatus::SETTLED) {
                 return $this->settledResult((int) ($room->current_battle_id ?? 0));
             }
 
             if ((int) $room->owner_id !== $uid) {
-                throw new BusinessException(ResultCode::FORBIDDEN, '僅房主可發起整局結算');
+                throw new BusinessException(ResultCode::FORBIDDEN, '仅房主可发起整局结算');
             }
 
             $now = date('Y-m-d H:i:s');
             $battleId = (int) ($room->current_battle_id ?? 0);
 
-            // 從未計分（無對局）：直接結束房間，無需快照與清算
+            // 从未计分（无对局）：直接结束房间，无需快照与清算
             if ($battleId === 0) {
                 $this->roomRepository->updateById($roomId, [
                     'status' => RoomStatus::SETTLED,
@@ -93,7 +93,7 @@ final class SettleService extends IService
             $teaFees = $this->recordRepository->teaFeeByUser($battleId);
             $total = count($ranked);
 
-            // 1. 快照批量寫入（循環內僅組裝數組）
+            // 1. 快照批量写入（循环内仅组装数组）
             $snapshotRows = [];
             foreach ($ranked as $item) {
                 $snapshotRows[] = $this->snapshotRow(
@@ -106,16 +106,16 @@ final class SettleService extends IService
                 );
             }
             $this->battleMemberRepository->batchInsert($snapshotRows);
-            // 標記已結算（一次批量 UPDATE）
+            // 标记已结算（一次批量 UPDATE）
             $this->roomMemberRepository->batchSettle($roomId);
 
-            // 2. 淨額清算（按餘額計算）並批量落地
+            // 2. 净额清算（按余额计算）并批量落地
             $transfers = $this->computeTransfers($ranked);
-            $this->persistTransfers($room, $battleId, $transfers, SettleType::BATTLE, $uid, '整局結算清算');
-            // 清算落地後清除餘額（score 語義＝當前未清算餘額）
+            $this->persistTransfers($room, $battleId, $transfers, SettleType::BATTLE, $uid, '整局结算清算');
+            // 清算落地后清除余额（score 语义＝当前未清算余额）
             $this->roomMemberRepository->resetScores($roomId);
 
-            // 3. 回填對局統計並結束對局
+            // 3. 回填对局统计并结束对局
             $this->repository->updateById($battleId, [
                 'total_rounds' => (int) $room->current_round,
                 'tea_fee_total' => $this->recordRepository->teaFeeTotalByBattle($battleId),
@@ -123,13 +123,13 @@ final class SettleService extends IService
                 'finished_at' => $now,
             ]);
 
-            // 4. 房間標記已結算
+            // 4. 房间标记已结算
             $this->roomRepository->updateById($roomId, [
                 'status' => RoomStatus::SETTLED,
                 'finished_at' => $now,
             ]);
 
-            // 5. 系統事件（過程時間線）
+            // 5. 系统事件（过程时间线）
             $this->roomEventRepository->create([
                 'room_id' => $roomId,
                 'room_no' => (string) $room->room_no,
@@ -137,11 +137,11 @@ final class SettleService extends IService
                 'event_type' => RoomEventType::BATTLE_SETTLED,
                 'user_id' => $uid,
                 'nickname' => $this->nicknameOf($roomId, $uid),
-                'remark' => '整局結算',
+                'remark' => '整局结算',
                 'created_at' => $now,
             ]);
 
-            // 6. 廣播結算完成（payload 帶 battle_id），全員跳轉結算頁（方案 §10.4）
+            // 6. 广播结算完成（payload 带 battle_id），全员跳转结算页（方案 §10.4）
             $this->roomPush->pushSettleDone($roomId, $battleId);
 
             return ['battle_id' => $battleId, 'idempotent' => false, 'settle_type' => SettleType::BATTLE, 'transfers' => $transfers];
@@ -149,7 +149,7 @@ final class SettleService extends IService
     }
 
     /**
-     * 單獨結算成員（方案 §7.3）：僅結算指定成員 + 以其為端點的清算轉賬，對局繼續。
+     * 单独结算成员（方案 §7.3）：仅结算指定成员 + 以其为端点的清算转账，对局继续。
      *
      * @param array<string, mixed> $params
      * @return array<string, mixed>
@@ -162,10 +162,10 @@ final class SettleService extends IService
 
             $room = $this->roomRepository->lockForUpdate($roomId);
             if (! $room instanceof Room) {
-                throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+                throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
             }
 
-            // 冪等：整局已結算（可能同時有人點了整局結算）→ 返回整局結果
+            // 幂等：整局已结算（可能同时有人点了整局结算）→ 返回整局结果
             if ((int) $room->status >= RoomStatus::SETTLED) {
                 $result = $this->settledResult((int) ($room->current_battle_id ?? 0));
                 $result['settle_type'] = SettleType::BATTLE;
@@ -178,21 +178,21 @@ final class SettleService extends IService
                 'user_id' => $targetUserId,
             ]);
             if (! $target instanceof RoomMember) {
-                throw new BusinessException(ResultCode::NOT_FOUND, '該成員不在房間內');
+                throw new BusinessException(ResultCode::NOT_FOUND, '该成员不在房间内');
             }
 
-            // 權限：僅房主或本人可發起（方案 §7.3）
+            // 权限：仅房主或本人可发起（方案 §7.3）
             if ($uid !== $targetUserId && (int) $room->owner_id !== $uid) {
-                throw new BusinessException(ResultCode::FORBIDDEN, '無權結算該成員');
+                throw new BusinessException(ResultCode::FORBIDDEN, '无权结算该成员');
             }
 
             if ((int) $target->status !== RoomMemberStatus::IN) {
-                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '該成員已結算或已退出');
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '该成员已结算或已退出');
             }
 
             $battleId = (int) ($room->current_battle_id ?? 0);
             if ($battleId === 0) {
-                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '尚未開始對局，無法單獨結算');
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '尚未开始对局，无法单独结算');
             }
 
             $now = date('Y-m-d H:i:s');
@@ -203,7 +203,7 @@ final class SettleService extends IService
             $myRank = $this->rankOf($ranked, $targetUserId);
             $targetEffective = bcadd((string) $target->score, $netIn[$targetUserId] ?? '0', 2);
 
-            // 1. 快照（先快照、後清算；total_score 用修正分）
+            // 1. 快照（先快照、后清算；total_score 用修正分）
             $this->battleMemberRepository->batchInsert([[
                 'battle_id' => $battleId,
                 'user_id' => $targetUserId,
@@ -219,7 +219,7 @@ final class SettleService extends IService
                 'updated_at' => $now,
             ]]);
 
-            // 2. 淨額清算：整池計算，僅落地以被結算者為端點的轉賬
+            // 2. 净额清算：整池计算，仅落地以被结算者为端点的转账
             $all = $this->computeTransfers($ranked);
             $transfers = [];
             foreach ($all as $transfer) {
@@ -228,7 +228,7 @@ final class SettleService extends IService
                 }
             }
 
-            // 分數增量：付款方向 0 收斂（+）、收款方清減（−）；僅內存累計，最後單條 UPDATE ... CASE
+            // 分数增量：付款方向 0 收敛（+）、收款方清减（−）；仅内存累计，最后单条 UPDATE ... CASE
             $deltas = [];
             foreach ($transfers as $transfer) {
                 $otherId = $transfer['from_user_id'] === $targetUserId ? $transfer['to_user_id'] : $transfer['from_user_id'];
@@ -236,17 +236,17 @@ final class SettleService extends IService
                 $deltas[$otherId] = bcadd($deltas[$otherId] ?? '0', (string) $delta, 2);
             }
 
-            $this->persistTransfers($room, $battleId, $transfers, SettleType::MEMBER, $uid, '單獨結算清算');
+            $this->persistTransfers($room, $battleId, $transfers, SettleType::MEMBER, $uid, '单独结算清算');
             $this->roomMemberRepository->adjustScores($roomId, $deltas);
 
-            // 3. 被結算者標記「已單獨結算」且分數歸零
+            // 3. 被结算者标记「已单独结算」且分数归零
             $this->roomMemberRepository->updateById($target->id, [
                 'status' => RoomMemberStatus::SETTLED,
                 'settled_at' => $now,
                 'score' => 0,
             ]);
 
-            // 4. 系統事件
+            // 4. 系统事件
             $this->roomEventRepository->create([
                 'room_id' => $roomId,
                 'room_no' => (string) $room->room_no,
@@ -254,11 +254,11 @@ final class SettleService extends IService
                 'event_type' => RoomEventType::MEMBER_SETTLED,
                 'user_id' => $targetUserId,
                 'nickname' => (string) $target->nickname,
-                'remark' => '單獨結算',
+                'remark' => '单独结算',
                 'created_at' => $now,
             ]);
 
-            // 5. 若被結算者是房主 → 移交；無可移交則整局結算（同類內呼叫，不構成循環依賴）
+            // 5. 若被结算者是房主 → 移交；无可移交则整局结算（同类内呼叫，不构成循环依赖）
             if ((int) $room->owner_id === $targetUserId) {
                 if ($this->ownerTransfer->transfer($room, $targetUserId) === null) {
                     $this->settle($uid, $roomId);
@@ -267,7 +267,7 @@ final class SettleService extends IService
 
             $this->roomRepository->incrementVersion($roomId);
 
-            // 6. 廣播：單獨結算完成（全員刷新剩餘成員與排名）+ 分數已變動
+            // 6. 广播：单独结算完成（全员刷新剩余成员与排名）+ 分数已变动
             $this->roomPush->pushMemberSettled($roomId, $targetUserId, $this->roomMemberRepository->countActive($roomId));
             $this->roomPush->pushScoreUpdate($roomId, (int) $room->score_version + 1);
 
@@ -281,7 +281,7 @@ final class SettleService extends IService
     }
 
     /**
-     * 淨額貪心清算（方案 §7.3 computeTransfers）：按**餘額**計算，返回 [{from_user_id,to_user_id,amount}]。
+     * 净额贪心清算（方案 §7.3 computeTransfers）：按**余额**计算，返回 [{from_user_id,to_user_id,amount}]。
      *
      * @param array<int, RoomMember> $members
      * @return array<int, array{from_user_id: int, to_user_id: int, amount: string}>
@@ -299,7 +299,7 @@ final class SettleService extends IService
             }
         }
 
-        // 最虧在前 / 最贏在前：固定順序保證配對方案唯一確定
+        // 最亏在前 / 最赢在前：固定顺序保证配对方案唯一确定
         usort($debtors, static fn (array $a, array $b) => bccomp($a['score'], $b['score'], 2));
         usort($creditors, static fn (array $a, array $b) => bccomp($b['score'], $a['score'], 2));
 
@@ -336,10 +336,10 @@ final class SettleService extends IService
     }
 
     /**
-     * 在房成員按**修正分**降序排名（並發競爭排名：同分同名次，方案 §7.3）。
+     * 在房成员按**修正分**降序排名（并发竞争排名：同分同名次，方案 §7.3）。
      *
      * @param array<int, RoomMember> $members
-     * @param array<int, string> $netIn [user_id => 本段清算淨流入]
+     * @param array<int, string> $netIn [user_id => 本段清算净流入]
      * @return array<int, RoomMember>
      */
     private function rankMembers(array $members, array $netIn): array
@@ -380,13 +380,13 @@ final class SettleService extends IService
     }
 
     /**
-     * 勝負判定（方案 §7.3 result:1=勝,2=負,3=平）。
+     * 胜负判定（方案 §7.3 result:1=胜,2=负,3=平）。
      *
-     * 規則（在相對排名之外補上分數正負，覆蓋「只支付茶水」的單邊扣減場景）：
-     * 1. 只有一人：沒有對手，僅負分判負（只付了茶水 → 負，而非平），其餘為平；
-     * 2. 第 1 名為勝；
-     * 3. 負分一律判負 —— 只看名次的話，「全場只有茶水支出」等情況會被算成平，與實際輸分不符；
-     * 4. 0 分且非第 1 名：末名為負，其餘為平。
+     * 规则（在相对排名之外补上分数正负，覆盖「只支付茶水」的单边扣减场景）：
+     * 1. 只有一人：没有对手，仅负分判负（只付了茶水 → 负，而非平），其余为平；
+     * 2. 第 1 名为胜；
+     * 3. 负分一律判负 —— 只看名次的话，「全场只有茶水支出」等情况会被算成平，与实际输分不符；
+     * 4. 0 分且非第 1 名：末名为负，其余为平。
      */
     private function computeResult(string $score, int $rank, int $total): int
     {
@@ -429,7 +429,7 @@ final class SettleService extends IService
     }
 
     /**
-     * 清算方案一次落地：`scoring_settle_transfer` 與 `scoring_record(type=3)` 各一次 batchInsert。
+     * 清算方案一次落地：`scoring_settle_transfer` 与 `scoring_record(type=3)` 各一次 batchInsert。
      *
      * @param array<int, array{from_user_id: int, to_user_id: int, amount: string}> $transfers
      */
@@ -473,7 +473,7 @@ final class SettleService extends IService
     }
 
     /**
-     * 冪等返回：已有結算結果時，讀取已固化的清算方案（全端同一份，方案 §7.3）。
+     * 幂等返回：已有结算结果时，读取已固化的清算方案（全端同一份，方案 §7.3）。
      *
      * @return array<string, mixed>
      */

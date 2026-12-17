@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房間數據倉庫（方案 §7.3 建房/鎖行/版本號）。
+ * 房间数据仓库（方案 §7.3 建房/锁行/版本号）。
  */
 
 namespace Plugin\Zhh\Scoring\Repository;
@@ -40,7 +40,7 @@ final class RoomRepository extends IRepository
     }
 
     /**
-     * 取房間並加行鎖（計分/結算/進出房都在事務內先鎖 room 行，方案 §7.3）。
+     * 取房间并加行锁（计分/结算/进出房都在事务内先锁 room 行，方案 §7.3）。
      */
     public function lockForUpdate(int $id): ?Room
     {
@@ -55,7 +55,7 @@ final class RoomRepository extends IRepository
     }
 
     /**
-     * 取候選房號中已被佔用的部分（一次查詢，避免「循環內查庫」，方案 §1.3）。
+     * 取候选房号中已被占用的部分（一次查询，避免「循环内查库」，方案 §1.3）。
      *
      * @param string[] $roomNos
      * @return string[]
@@ -70,7 +70,7 @@ final class RoomRepository extends IRepository
     }
 
     /**
-     * 按 ID 批量取房間並以 id 為鍵返回（我的房間列表一次補齊，避免循環內查庫）。
+     * 按 ID 批量取房间并以 id 为键返回（我的房间列表一次补齐，避免循环内查库）。
      *
      * @param int[] $ids
      * @return array<int, array<string, mixed>>
@@ -94,7 +94,7 @@ final class RoomRepository extends IRepository
     }
 
     /**
-     * score_version+1（WebSocket 推送與斷線重連校準用，方案 §10）。
+     * score_version+1（WebSocket 推送与断线重连校准用，方案 §10）。
      */
     public function incrementVersion(int $id): void
     {

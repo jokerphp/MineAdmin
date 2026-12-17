@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 戰績接口（方案 §7.2）：我的戰績、個人統計、對局詳情、結算結果。
+ * 战绩接口（方案 §7.2）：我的战绩、个人统计、对局详情、结算结果。
  */
 
 namespace Plugin\Zhh\Scoring\Controller\Api;
@@ -33,9 +33,9 @@ final class BattleController extends AbstractController
     #[Get(
         path: '/api/v1/room/feed',
         operationId: 'ScoringRoomFeed',
-        summary: '房間過程消息流（房間頁聊天區：系統事件 + 金額流水）',
+        summary: '房间过程消息流（房间页聊天区：系统事件 + 金额流水）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: []))]
     public function roomFeed(RoomIdRequest $request): Result
@@ -51,9 +51,9 @@ final class BattleController extends AbstractController
     #[Get(
         path: '/api/v1/room/records',
         operationId: 'ScoringRoomRecords',
-        summary: '我的戰績分頁',
+        summary: '我的战绩分页',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['list' => [], 'total' => 0]))]
     public function records(RequestInterface $request): Result
@@ -70,9 +70,9 @@ final class BattleController extends AbstractController
     #[Get(
         path: '/api/v1/room/stats',
         operationId: 'ScoringRoomStats',
-        summary: '個人統計（勝/負/勝率/累計分/局數）',
+        summary: '个人统计（胜/负/胜率/累计分/局数）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['total_score' => '0.00', 'win' => 0, 'lose' => 0, 'draw' => 0, 'played' => 0, 'win_rate' => 0.0]))]
     public function stats(): Result
@@ -83,9 +83,9 @@ final class BattleController extends AbstractController
     #[Get(
         path: '/api/v1/room/battle/{id}',
         operationId: 'ScoringRoomBattleDetail',
-        summary: '對局詳情（結果 + 過程時間線）',
+        summary: '对局详情（结果 + 过程时间线）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['battle' => [], 'ranking' => [], 'transfers' => [], 'records' => []]))]
     public function battle(int $id): Result
@@ -96,9 +96,9 @@ final class BattleController extends AbstractController
     #[Get(
         path: '/api/v1/room/battle/{id}/settle-result',
         operationId: 'ScoringRoomSettleResult',
-        summary: '結算結果（全員同一份）',
+        summary: '结算结果（全员同一份）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[ResultResponse(instance: new Result(data: ['battle' => [], 'ranking' => [], 'transfers' => []]))]
     public function settleResult(int $id): Result

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 結算清算轉賬方案模型（方案 §5.2 scoring_settle_transfer）：全端展示的唯一數據來源。
+ * 结算清算转账方案模型（方案 §5.2 scoring_settle_transfer）：全端展示的唯一数据来源。
  */
 
 namespace Plugin\Zhh\Scoring\Model;
@@ -13,13 +13,13 @@ use Carbon\Carbon;
 use Hyperf\DbConnection\Model\Model;
 
 /**
- * @property int $id 主鍵
- * @property int $room_id 房間ID
- * @property int $battle_id 對局ID
- * @property int $settle_type 結算類型:1=整局結算,2=單獨結算
+ * @property int $id 主键
+ * @property int $room_id 房间ID
+ * @property int $battle_id 对局ID
+ * @property int $settle_type 结算类型:1=整局结算,2=单独结算
  * @property int $from_user_id 付款方
  * @property int $to_user_id 收款方
- * @property string $amount 清算金額
+ * @property string $amount 清算金额
  */
 final class SettleTransfer extends Model
 {

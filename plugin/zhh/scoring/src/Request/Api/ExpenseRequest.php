@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 支出（茶水費）驗證（方案 §7.2）。
+ * 支出（茶水费）验证（方案 §7.2）。
  */
 
 namespace Plugin\Zhh\Scoring\Request\Api;
@@ -28,9 +28,9 @@ class ExpenseRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'room_id' => '房間ID',
-            'amount' => '支出金額',
-            'remark' => '備註',
+            'room_id' => '房间ID',
+            'amount' => '支出金额',
+            'remark' => '备注',
         ];
     }
 }

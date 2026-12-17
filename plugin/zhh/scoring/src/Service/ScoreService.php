@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 計分 / 支出服務（方案 §7.3 計分）：
- * 計分為**轉賬式零和雙向更新**（收款方 +amount、付款方 −amount，單條 UPDATE ... CASE），
- * 全房分數總和恆為 0；支出（茶水費）由記帳人單邊承擔，直接從其分數扣減（不參與零和轉賬）。
+ * 计分 / 支出服务（方案 §7.3 计分）：
+ * 计分为**转账式零和双向更新**（收款方 +amount、付款方 −amount，单条 UPDATE ... CASE），
+ * 全房分数总和恒为 0；支出（茶水费）由记帐人单边承担，直接从其分数扣减（不参与零和转账）。
  */
 
 namespace Plugin\Zhh\Scoring\Service;
@@ -40,7 +40,7 @@ final class ScoreService extends IService
     ) {}
 
     /**
-     * 新增計分（方案 §7.2/§7.3）：操作人本人為付款方、target_user_id 為收款方，amount 恆為正。
+     * 新增计分（方案 §7.2/§7.3）：操作人本人为付款方、target_user_id 为收款方，amount 恒为正。
      *
      * @param array<string, mixed> $params
      */
@@ -52,15 +52,15 @@ final class ScoreService extends IService
 
             $targetUserId = (int) $params['target_user_id'];
             if ($targetUserId === $uid) {
-                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '不能向自己轉賬計分');
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '不能向自己转账计分');
             }
 
-            $this->requireActiveMember((int) $room->id, $uid, '您已結算或已退出房間，無法計分');
-            $this->requireActiveMember((int) $room->id, $targetUserId, '收款方不在房間內');
+            $this->requireActiveMember((int) $room->id, $uid, '您已结算或已退出房间，无法计分');
+            $this->requireActiveMember((int) $room->id, $targetUserId, '收款方不在房间内');
 
             $amount = (string) $params['amount'];
 
-            // 零和雙向更新：單條 UPDATE ... CASE（方案 §7.3）
+            // 零和双向更新：单条 UPDATE ... CASE（方案 §7.3）
             $this->roomMemberRepository->adjustScores((int) $room->id, [
                 $targetUserId => $amount,
                 $uid => '-' . $amount,
@@ -75,7 +75,7 @@ final class ScoreService extends IService
                 'target_user_id' => $targetUserId,
                 'record_type' => RecordType::SCORE,
                 'amount' => $amount,
-                'remark' => (string) ($params['remark'] ?? '轉賬計分'),
+                'remark' => (string) ($params['remark'] ?? '转账计分'),
                 'created_by' => $uid,
             ]);
 
@@ -85,10 +85,10 @@ final class ScoreService extends IService
     }
 
     /**
-     * 新增支出（茶水費，方案 §7.2/§5.2 record_type=2）：
-     * 記帳的同時**從記帳人分數中扣減**（支付 10 茶水 → 本人 −10），其餘成員分數不變。
+     * 新增支出（茶水费，方案 §7.2/§5.2 record_type=2）：
+     * 记帐的同时**从记帐人分数中扣减**（支付 10 茶水 → 本人 −10），其余成员分数不变。
      *
-     * 說明：茶水費是流出牌桌的錢，不做零和雙向更新，僅記帳人單邊扣減。
+     * 说明：茶水费是流出牌桌的钱，不做零和双向更新，仅记帐人单边扣减。
      *
      * @param array<string, mixed> $params
      */
@@ -98,11 +98,11 @@ final class ScoreService extends IService
             $room = $this->requirePlayingRoom((int) $params['room_id']);
             $battleId = $this->roomService->ensureBattle($room, (int) $room->owner_id);
 
-            $member = $this->requireActiveMember((int) $room->id, $uid, '您已結算或已退出房間，無法記錄支出');
+            $member = $this->requireActiveMember((int) $room->id, $uid, '您已结算或已退出房间，无法记录支出');
 
             $amount = (string) $params['amount'];
 
-            // 茶水費由記帳人承擔：直接扣減其分數（單行 UPDATE，不走計分用的批量 CASE 語句）
+            // 茶水费由记帐人承担：直接扣减其分数（单行 UPDATE，不走计分用的批量 CASE 语句）
             $this->roomMemberRepository->updateById((int) $member->id, [
                 'score' => bcsub((string) $member->score, $amount, 2),
             ]);
@@ -116,7 +116,7 @@ final class ScoreService extends IService
                 'target_user_id' => null,
                 'record_type' => RecordType::EXPENSE,
                 'amount' => $amount,
-                'remark' => (string) ($params['remark'] ?? '茶水費'),
+                'remark' => (string) ($params['remark'] ?? '茶水费'),
                 'created_by' => $uid,
             ]);
 
@@ -126,17 +126,17 @@ final class ScoreService extends IService
     }
 
     /**
-     * 取房間並加行鎖（與結算互斥，方案 §7.3 併發處理）。
+     * 取房间并加行锁（与结算互斥，方案 §7.3 并发处理）。
      */
     private function requirePlayingRoom(int $roomId): Room
     {
         $room = $this->roomRepository->lockForUpdate($roomId);
         if (! $room instanceof Room) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
         }
 
         if ((int) $room->status >= RoomStatus::SETTLED) {
-            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '該房間已結束');
+            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '该房间已结束');
         }
 
         return $room;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 對局/戰績主表數據倉庫（方案 §7.3）。
+ * 对局/战绩主表数据仓库（方案 §7.3）。
  */
 
 namespace Plugin\Zhh\Scoring\Repository;
@@ -50,7 +50,7 @@ final class BattleRepository extends IRepository
     }
 
     /**
-     * 房間全部對局（後台房間詳情聚合展示，方案 §7.4）。
+     * 房间全部对局（后台房间详情聚合展示，方案 §7.4）。
      *
      * @return Collection
      */
@@ -63,7 +63,7 @@ final class BattleRepository extends IRepository
     }
 
     /**
-     * 各房間的對局數（後台房間列表行內展示，一次 GROUP BY，方案 §7.4）。
+     * 各房间的对局数（后台房间列表行内展示，一次 GROUP BY，方案 §7.4）。
      *
      * @param int[] $roomIds
      * @return array<int, int>
@@ -83,7 +83,7 @@ final class BattleRepository extends IRepository
     }
 
     /**
-     * 按 ID 批量取對局並以 id 為鍵返回（我的戰績列表一次補齊，避免循環內查庫）。
+     * 按 ID 批量取对局并以 id 为键返回（我的战绩列表一次补齐，避免循环内查库）。
      *
      * @param int[] $ids
      * @return array<int, array<string, mixed>>

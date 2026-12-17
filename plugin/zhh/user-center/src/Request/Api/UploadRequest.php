@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 上傳驗證（方案 §6.3、§12 上傳安全）：mime 白名單 + 2MB 上限。
+ * 上传验证（方案 §6.3、§12 上传安全）：mime 白名单 + 2MB 上限。
  */
 
 namespace Plugin\Zhh\UserCenter\Request\Api;
@@ -27,8 +27,8 @@ class UploadRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'file' => '圖片文件',
-            'type' => '用途（avatar=頭像,background=背景圖）',
+            'file' => '图片文件',
+            'type' => '用途（avatar=头像,background=背景图）',
         ];
     }
 }

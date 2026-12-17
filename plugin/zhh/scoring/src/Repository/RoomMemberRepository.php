@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房間成員數據倉庫（方案 §7.3 加入/離開/結算）。
+ * 房间成员数据仓库（方案 §7.3 加入/离开/结算）。
  */
 
 namespace Plugin\Zhh\Scoring\Repository;
@@ -41,7 +41,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 按條件取成員並加行鎖（方案 §7.3：計分/結算需先在事務內鎖定雙方成員行）。
+     * 按条件取成员并加行锁（方案 §7.3：计分/结算需先在事务内锁定双方成员行）。
      *
      * @param array<string, mixed> $where
      */
@@ -58,7 +58,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 在房成員（status=0），按進房時間排序（房主接管順序以此為準，方案 §7.3）。
+     * 在房成员（status=0），按进房时间排序（房主接管顺序以此为准，方案 §7.3）。
      */
     public function activeList(int $roomId): Collection
     {
@@ -75,7 +75,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 房主接管候選：按進房順序取第一位在房成員（方案 §7.3）。
+     * 房主接管候选：按进房顺序取第一位在房成员（方案 §7.3）。
      */
     public function findNextOwner(int $roomId, int $excludeUserId): ?RoomMember
     {
@@ -89,9 +89,9 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 我參與過的房間：按成員記錄倒序分頁（我的戰績列表＝創建或加入過的房間，方案 §9.6）。
+     * 我参与过的房间：按成员记录倒序分页（我的战绩列表＝创建或加入过的房间，方案 §9.6）。
      *
-     * 同一房間重入復用同一行，故一條成員記錄對應一個房間，不會重複。
+     * 同一房间重入复用同一行，故一条成员记录对应一个房间，不会重复。
      */
     public function pageByUser(int $userId, int $page, int $size): array
     {
@@ -99,7 +99,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 房間全部成員（含已退出/已結算，後台房間詳情展示，方案 §7.4）。
+     * 房间全部成员（含已退出/已结算，后台房间详情展示，方案 §7.4）。
      */
     public function listByRoom(int $roomId): Collection
     {
@@ -110,7 +110,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 房間成員昵稱快照映射（對局詳情時間線補昵稱用，一次查詢即可，方案 §7.3）。
+     * 房间成员昵称快照映射（对局详情时间线补昵称用，一次查询即可，方案 §7.3）。
      *
      * @return array<int, string> [user_id => nickname]
      */
@@ -123,7 +123,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 房間成員頭像映射（過程消息流氣泡頭像用，一次查詢，方案 §7.3）。
+     * 房间成员头像映射（过程消息流气泡头像用，一次查询，方案 §7.3）。
      *
      * @return array<int, string> [user_id => avatar]
      */
@@ -136,7 +136,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 一次批量標記已結算（方案 §7.3：禁止循環內逐條 updateById）。
+     * 一次批量标记已结算（方案 §7.3：禁止循环内逐条 updateById）。
      */
     public function batchSettle(int $roomId): int
     {
@@ -150,7 +150,7 @@ final class RoomMemberRepository extends IRepository
     }
 
     /**
-     * 結算後清除分數：score 語義＝當前未清算餘額，清算落地後歸零（方案 §7.3）。
+     * 结算后清除分数：score 语义＝当前未清算余额，清算落地后归零（方案 §7.3）。
      */
     public function resetScores(int $roomId): int
     {

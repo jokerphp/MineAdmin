@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 業務觸發的房間推送（方案 §10.4）：`Support\RoomPush` 只負責把消息投遞到 Redis 頻道，
- * 由 `Process\RoomPushSubscriber`（位於 ws 服務進程組）訂閱後推送給本進程可觸達的連接。
+ * 业务触发的房间推送（方案 §10.4）：`Support\RoomPush` 只负责把消息投递到 Redis 频道，
+ * 由 `Process\RoomPushSubscriber`（位于 ws 服务进程组）订阅后推送给本进程可触达的连接。
  *
  * 消息格式（方案 §10.4）：
  *   { "type": "score_update",   "room_id": 123, "score_version": 10, "data": {...} }

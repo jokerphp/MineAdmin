@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 結算接口（方案 §7.2）：整局結算（房主）/ 單獨結算（本人或房主）。
+ * 结算接口（方案 §7.2）：整局结算（房主）/ 单独结算（本人或房主）。
  */
 
 namespace Plugin\Zhh\Scoring\Controller\Api;
@@ -35,11 +35,11 @@ final class SettleController extends AbstractController
     #[Post(
         path: '/api/v1/room/settle',
         operationId: 'ScoringRoomSettle',
-        summary: '整局結算（僅房主）',
+        summary: '整局结算（仅房主）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
-    #[RequestBody(content: new JsonContent(ref: RoomIdRequest::class, title: '整局結算'))]
+    #[RequestBody(content: new JsonContent(ref: RoomIdRequest::class, title: '整局结算'))]
     #[ResultResponse(instance: new Result(data: ['battle_id' => 1, 'idempotent' => false, 'settle_type' => 1, 'transfers' => []]))]
     public function settle(RoomIdRequest $request): Result
     {
@@ -54,11 +54,11 @@ final class SettleController extends AbstractController
     #[Post(
         path: '/api/v1/room/member/settle',
         operationId: 'ScoringRoomMemberSettle',
-        summary: '單獨結算成員',
+        summary: '单独结算成员',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
-    #[RequestBody(content: new JsonContent(ref: MemberSettleRequest::class, title: '單獨結算'))]
+    #[RequestBody(content: new JsonContent(ref: MemberSettleRequest::class, title: '单独结算'))]
     #[ResultResponse(instance: new Result(data: ['battle_id' => 1, 'idempotent' => false, 'settle_type' => 2, 'transfers' => []]))]
     public function settleMember(MemberSettleRequest $request): Result
     {

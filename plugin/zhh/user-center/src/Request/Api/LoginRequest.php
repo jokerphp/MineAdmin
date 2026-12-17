@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 微信登錄請求驗證（方案 §6.2）。用戶端接口無需 Casbin 權限，使用 NoAuthorizeTrait。
+ * 微信登录请求验证（方案 §6.2）。用户端接口无需 Casbin 权限，使用 NoAuthorizeTrait。
  */
 
 namespace Plugin\Zhh\UserCenter\Request\Api;
@@ -32,10 +32,10 @@ class LoginRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'app_id' => '應用標識',
-            'code' => '微信登錄憑證',
-            'nickname' => '昵稱',
-            'avatar' => '頭像',
+            'app_id' => '应用标识',
+            'code' => '微信登录凭证',
+            'nickname' => '昵称',
+            'avatar' => '头像',
         ];
     }
 

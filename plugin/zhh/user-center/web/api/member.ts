@@ -1,5 +1,5 @@
 /**
- * 用戶中心 - 會員接口（方案 §6.4、§8.2）
+ * 用户中心 - 会员接口（方案 §6.4、§8.2）
  */
 import type { PageList, ResponseStruct } from '#/global'
 

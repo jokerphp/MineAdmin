@@ -4,12 +4,12 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房主接管（方案 §7.3）：房主退出或單獨結算時，按 joined_at 升序把房主移交給
- * 「第一位仍在房且未單獨結算」的成員；無可接管成員時返回 null，由呼叫方觸發整局結算。
+ * 房主接管（方案 §7.3）：房主退出或单独结算时，按 joined_at 升序把房主移交给
+ * 「第一位仍在房且未单独结算」的成员；无可接管成员时返回 null，由呼叫方触发整局结算。
  *
- * 獨立為 Support 類的原因：RoomService（離開）與 SettleService（單獨結算）都要用它，
- * 而「無可接管 → 整局結算」需要呼叫 SettleService；若把本邏輯放在 RoomService，
- * 會與 SettleService 形成構造注入的循環依賴。
+ * 独立为 Support 类的原因：RoomService（离开）与 SettleService（单独结算）都要用它，
+ * 而「无可接管 → 整局结算」需要呼叫 SettleService；若把本逻辑放在 RoomService，
+ * 会与 SettleService 形成构造注入的循环依赖。
  */
 
 namespace Plugin\Zhh\Scoring\Support;
@@ -30,7 +30,7 @@ final class OwnerTransfer
     ) {}
 
     /**
-     * @return null|RoomMember 接管者；null 表示已無可接管成員
+     * @return null|RoomMember 接管者；null 表示已无可接管成员
      */
     public function transfer(Room $room, int $oldOwnerId): ?RoomMember
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 後台應用（小程序/程序）管理（方案 §6.4、§8.2）。
+ * 后台应用（小程序/程序）管理（方案 §6.4、§8.2）。
  */
 
 namespace Plugin\Zhh\UserCenter\Controller\Admin;
@@ -42,9 +42,9 @@ final class MemberAppController extends AbstractController
     #[Get(
         path: '/admin/user-center/app',
         operationId: 'userCenterAppPageList',
-        summary: '應用列表',
+        summary: '应用列表',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:app:index')]
     #[PageResponse(instance: MemberAppSchema::class)]
@@ -58,12 +58,12 @@ final class MemberAppController extends AbstractController
     #[Post(
         path: '/admin/user-center/app',
         operationId: 'userCenterAppCreate',
-        summary: '創建應用',
+        summary: '创建应用',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:app:create')]
-    #[RequestBody(content: new JsonContent(ref: MemberAppRequest::class, title: '創建應用'))]
+    #[RequestBody(content: new JsonContent(ref: MemberAppRequest::class, title: '创建应用'))]
     #[ResultResponse(instance: new Result())]
     public function create(MemberAppRequest $request): Result
     {
@@ -75,12 +75,12 @@ final class MemberAppController extends AbstractController
     #[Put(
         path: '/admin/user-center/app',
         operationId: 'userCenterAppUpdate',
-        summary: '更新應用',
+        summary: '更新应用',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:app:update')]
-    #[RequestBody(content: new JsonContent(ref: MemberAppRequest::class, title: '更新應用'))]
+    #[RequestBody(content: new JsonContent(ref: MemberAppRequest::class, title: '更新应用'))]
     #[ResultResponse(instance: new Result())]
     public function update(MemberAppRequest $request): Result
     {
@@ -92,9 +92,9 @@ final class MemberAppController extends AbstractController
     #[Delete(
         path: '/admin/user-center/app',
         operationId: 'userCenterAppDelete',
-        summary: '刪除應用（批量）',
+        summary: '删除应用（批量）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['用戶中心']
+        tags: ['用户中心']
     )]
     #[Permission(code: 'userCenter:app:delete')]
     #[ResultResponse(instance: new Result())]

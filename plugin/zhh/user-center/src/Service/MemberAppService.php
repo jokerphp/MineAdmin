@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 應用（小程序/程序）管理服務（方案 §6.4）。
+ * 应用（小程序/程序）管理服务（方案 §6.4）。
  */
 
 namespace Plugin\Zhh\UserCenter\Service;
@@ -38,7 +38,7 @@ final class MemberAppService extends IService
     public function updateApp(int $id, array $data): void
     {
         if (! $this->repository->existsById($id)) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '應用不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '应用不存在');
         }
 
         if ($data !== []) {

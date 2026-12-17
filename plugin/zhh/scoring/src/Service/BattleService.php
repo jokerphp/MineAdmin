@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 戰績查詢服務（方案 §7.3）：我的戰績分頁、個人統計、對局詳情（過程還原）、結算結果。
+ * 战绩查询服务（方案 §7.3）：我的战绩分页、个人统计、对局详情（过程还原）、结算结果。
  */
 
 namespace Plugin\Zhh\Scoring\Service;
@@ -40,7 +40,7 @@ final class BattleService extends IService
     ) {}
 
     /**
-     * 我的戰績（方案 §7.3）：按結算時間倒序分頁，並批量補齊對局信息。
+     * 我的战绩（方案 §7.3）：按结算时间倒序分页，并批量补齐对局信息。
      *
      * @return array<string, mixed>
      */
@@ -77,7 +77,7 @@ final class BattleService extends IService
     }
 
     /**
-     * 個人統計（方案 §7.3）：勝/負/平/勝率/累計分/對戰局數。
+     * 个人统计（方案 §7.3）：胜/负/平/胜率/累计分/对战局数。
      *
      * @return array<string, mixed>
      */
@@ -113,7 +113,7 @@ final class BattleService extends IService
     }
 
     /**
-     * 對局詳情（方案 §7.3）：結果（排行榜快照 + 清算方案）+ 過程（流水 + 系統事件時間線）。
+     * 对局详情（方案 §7.3）：结果（排行榜快照 + 清算方案）+ 过程（流水 + 系统事件时间线）。
      *
      * @return array<string, mixed>
      */
@@ -131,7 +131,7 @@ final class BattleService extends IService
     }
 
     /**
-     * 結算結果（方案 §7.3）：全員同一份——一律讀已固化的清算方案。
+     * 结算结果（方案 §7.3）：全员同一份——一律读已固化的清算方案。
      *
      * @return array<string, mixed>
      */
@@ -148,10 +148,10 @@ final class BattleService extends IService
     }
 
     /**
-     * 房間過程消息流（房間頁聊天區）：金額流水 ∪ 系統事件，按時間升序。
+     * 房间过程消息流（房间页聊天区）：金额流水 ∪ 系统事件，按时间升序。
      *
-     * 房間尚未開局（無 battle）時只返回系統事件（建房/進房/離房），
-     * 保證「XXX 進入了房間」在剛建房、還沒計分時也能看到。
+     * 房间尚未开局（无 battle）时只返回系统事件（建房/进房/离房），
+     * 保证「XXX 进入了房间」在刚建房、还没计分时也能看到。
      *
      * @return array<int, array<string, mixed>>
      */
@@ -159,26 +159,26 @@ final class BattleService extends IService
     {
         $room = $this->roomRepository->findById($roomId);
         if (! $room instanceof Room) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
         }
 
-        // 權限：房間成員（含已結算/已退出，便於回看過程）
+        // 权限：房间成员（含已结算/已退出，便于回看过程）
         if ($this->roomMemberRepository->findByRoomAndUser($roomId, $uid) === null) {
-            throw new BusinessException(ResultCode::FORBIDDEN, '您不是該房間成員');
+            throw new BusinessException(ResultCode::FORBIDDEN, '您不是该房间成员');
         }
 
         return $this->timeline($roomId, (int) ($room->current_battle_id ?? 0));
     }
 
     /**
-     * 過程時間線（方案 §7.3）：對局詳情與房間頁聊天區共用。
+     * 过程时间线（方案 §7.3）：对局详情与房间页聊天区共用。
      *
-     * @param int $battleId 對局ID；為 0 表示房間尚未開局，只返回系統事件
+     * @param int $battleId 对局ID；为 0 表示房间尚未开局，只返回系统事件
      * @return array<int, array<string, mixed>>
      */
     private function timeline(int $roomId, int $battleId): array
     {
-        // 流水僅存 user_id，昵稱/頭像由房間成員快照一次性補齊（成員已退出也能還原）
+        // 流水仅存 user_id，昵称/头像由房间成员快照一次性补齐（成员已退出也能还原）
         $nicknames = $this->roomMemberRepository->nicknameMap($roomId);
         $avatars = $this->roomMemberRepository->avatarMap($roomId);
 
@@ -211,7 +211,7 @@ final class BattleService extends IService
             }
         }
 
-        // 系統事件：本對局事件 + 開局前的房間事件（battle_id 為空，如建房/首次進房）
+        // 系统事件：本对局事件 + 开局前的房间事件（battle_id 为空，如建房/首次进房）
         foreach ($this->roomEventRepository->listForRoom($roomId, $battleId) as $event) {
             $items[] = [
                 'event_type' => match ((int) $event->event_type) {
@@ -221,7 +221,7 @@ final class BattleService extends IService
                     RoomEventType::MEMBER_SETTLED => 'member_settled',
                     default => 'battle_settled',
                 },
-                // 系統事件文案由後端統一下發，前端只負責展示（不再各端硬編碼）
+                // 系统事件文案由后端统一下发，前端只负责展示（不再各端硬编码）
                 'text' => $this->eventText(
                     (int) $event->event_type,
                     (string) $event->nickname,
@@ -242,14 +242,14 @@ final class BattleService extends IService
             ];
         }
 
-        // 金額流水與系統事件合併排序：時間升序，同秒按各自表 id
+        // 金额流水与系统事件合并排序：时间升序，同秒按各自表 id
         usort($items, static fn (array $a, array $b): int => [$a['created_at'], $a['sort_id']] <=> [$b['created_at'], $b['sort_id']]);
 
         return $items;
     }
 
     /**
-     * 系統事件文案（統一由後端下發，前端只負責展示，避免各端硬編碼不一致）。
+     * 系统事件文案（统一由后端下发，前端只负责展示，避免各端硬编码不一致）。
      */
     private function eventText(int $eventType, string $nickname, string $targetNickname, string $remark): string
     {
@@ -269,7 +269,7 @@ final class BattleService extends IService
     {
         $battle = $this->repository->findById($battleId);
         if (! $battle instanceof Battle) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '對局不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '对局不存在');
         }
 
         return $battle;
@@ -285,13 +285,13 @@ final class BattleService extends IService
             return;
         }
 
-        // 該房間的成員也可查看：房間頁的「過程消息流」即調用本接口，
-        // 對局進行中可能尚未產生任何快照（沒有 battle_member 行），不能據此拒絕。
+        // 该房间的成员也可查看：房间页的「过程消息流」即调用本接口，
+        // 对局进行中可能尚未产生任何快照（没有 battle_member 行），不能据此拒绝。
         if ($this->roomMemberRepository->findByRoomAndUser((int) $battle->room_id, $uid) !== null) {
             return;
         }
 
-        throw new BusinessException(ResultCode::FORBIDDEN, '無權查看該對局');
+        throw new BusinessException(ResultCode::FORBIDDEN, '无权查看该对局');
     }
 
     /**

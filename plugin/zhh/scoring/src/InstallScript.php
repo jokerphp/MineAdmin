@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 插件安裝腳本（方案 §4.2）：Database/Migrations 與 Database/Seeders 都不會自動執行，
- * 必須在此顯式觸發遷移與菜單/權限初始化。
+ * 插件安装脚本（方案 §4.2）：Database/Migrations 与 Database/Seeders 都不会自动执行，
+ * 必须在此显式触发迁移与菜单/权限初始化。
  */
 
 namespace Plugin\Zhh\Scoring;
@@ -21,31 +21,31 @@ use Throwable;
 class InstallScript
 {
     /**
-     * MineAdmin 文檔（插件生命週期）約定的安裝入口，返回 true 才會生成 install.lock。
+     * MineAdmin 文档（插件生命周期）约定的安装入口，返回 true 才会生成 install.lock。
      */
     public function handle(): bool
     {
         if (! $this->checkEnvironment()) {
-            echo "安裝失敗：環境不滿足要求\n";
+            echo "安装失败：环境不满足要求\n";
             return false;
         }
 
         if (! $this->runMigrations()) {
-            echo "安裝失敗：數據庫遷移未通過\n";
+            echo "安装失败：数据库迁移未通过\n";
             return false;
         }
 
         if (! $this->seedData()) {
-            echo "安裝失敗：初始化數據未通過\n";
+            echo "安装失败：初始化数据未通过\n";
             return false;
         }
 
-        echo "zhh/scoring 插件安裝完成\n";
+        echo "zhh/scoring 插件安装完成\n";
         return true;
     }
 
     /**
-     * 保留 mine-extension:create 生成的骨架入口，避免與框架實際調用約定（handle / __invoke）不一致導致腳本不被執行。
+     * 保留 mine-extension:create 生成的骨架入口，避免与框架实际调用约定（handle / __invoke）不一致导致脚本不被执行。
      */
     public function __invoke(): bool
     {
@@ -55,7 +55,7 @@ class InstallScript
     protected function checkEnvironment(): bool
     {
         if (version_compare(PHP_VERSION, '8.2.0', '<')) {
-            echo '需要 PHP >= 8.2，當前版本：' . PHP_VERSION . "\n";
+            echo '需要 PHP >= 8.2，当前版本：' . PHP_VERSION . "\n";
             return false;
         }
 
@@ -63,7 +63,7 @@ class InstallScript
     }
 
     /**
-     * 執行插件自帶的遷移文件（Database/Migrations/*.php）。
+     * 执行插件自带的迁移文件（Database/Migrations/*.php）。
      */
     protected function runMigrations(): bool
     {
@@ -72,7 +72,7 @@ class InstallScript
             return true;
         }
 
-        /** @var Application $application 容器綁定的是 Hyperf\Framework\Application（繼承 Symfony Console Application） */
+        /** @var Application $application 容器绑定的是 Hyperf\Framework\Application（继承 Symfony Console Application） */
         $application = ApplicationContext::getContainer()->get(ApplicationInterface::class);
         $application->setAutoExit(false);
 
@@ -87,20 +87,20 @@ class InstallScript
             return false;
         }
 
-        echo "數據庫遷移完成\n";
+        echo "数据库迁移完成\n";
         return true;
     }
 
     /**
-     * 執行插件自帶的 Seeder（Database/Seeders/*.php，菜單與權限初始化，方案 §8.3）。
-     * 目錄為空時直接跳過，不報錯。
+     * 执行插件自带的 Seeder（Database/Seeders/*.php，菜单与权限初始化，方案 §8.3）。
+     * 目录为空时直接跳过，不报错。
      *
-     * 【為何不用 `db:seed --path=...`】SeedCommand 會把框架預設 seeder 目錄
-     * （BASE_PATH/databases/seeders）一併納入執行，其中：
-     *   - menu_seeder_20240926.php 首行就是 Menu::truncate()（清空整張 menu 表）
-     *   - user_seeder_20240926.php 會 User::truncate() + Role::truncate()
-     * 造成的實際後果是：每次安裝插件都會清空菜單（含其他插件已註冊的菜單）。
-     * 因此改為直接呼叫 Hyperf 的 Seed 服務，只掃描本插件目錄，完全不碰 app 自帶 seeder。
+     * 【为何不用 `db:seed --path=...`】SeedCommand 会把框架预设 seeder 目录
+     * （BASE_PATH/databases/seeders）一并纳入执行，其中：
+     *   - menu_seeder_20240926.php 首行就是 Menu::truncate()（清空整张 menu 表）
+     *   - user_seeder_20240926.php 会 User::truncate() + Role::truncate()
+     * 造成的实际后果是：每次安装插件都会清空菜单（含其他插件已注册的菜单）。
+     * 因此改为直接呼叫 Hyperf 的 Seed 服务，只扫描本插件目录，完全不碰 app 自带 seeder。
      */
     protected function seedData(): bool
     {
@@ -112,11 +112,11 @@ class InstallScript
         try {
             ApplicationContext::getContainer()->get(Seed::class)->run([$seederPath]);
         } catch (Throwable $e) {
-            echo '初始化數據失敗：' . $e->getMessage() . "\n";
+            echo '初始化数据失败：' . $e->getMessage() . "\n";
             return false;
         }
 
-        echo "初始化數據完成\n";
+        echo "初始化数据完成\n";
         return true;
     }
 }

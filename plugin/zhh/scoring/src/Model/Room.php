@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房間模型（方案 §5.2 scoring_room）。
+ * 房间模型（方案 §5.2 scoring_room）。
  */
 
 namespace Plugin\Zhh\Scoring\Model;
@@ -14,15 +14,15 @@ use Hyperf\Database\Model\SoftDeletes;
 use Hyperf\DbConnection\Model\Model;
 
 /**
- * @property int $id 房間ID,主鍵
- * @property string $room_no 房號
+ * @property int $id 房间ID,主键
+ * @property string $room_no 房号
  * @property int $owner_id 房主
- * @property int $status 狀態:0=等待中,1=進行中,2=已結算
- * @property int $member_limit 人數上限
- * @property int $current_round 當前輪次
- * @property null|int $current_battle_id 當前進行中的對局ID
- * @property int $score_version 分數版本號
- * @property null|Carbon $finished_at 結束時間
+ * @property int $status 状态:0=等待中,1=进行中,2=已结算
+ * @property int $member_limit 人数上限
+ * @property int $current_round 当前轮次
+ * @property null|int $current_battle_id 当前进行中的对局ID
+ * @property int $score_version 分数版本号
+ * @property null|Carbon $finished_at 结束时间
  */
 final class Room extends Model
 {

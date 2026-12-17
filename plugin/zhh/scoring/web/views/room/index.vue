@@ -53,58 +53,58 @@ zh_CN:
   noData: 暂无数据
   close: 关闭
 zh_TW:
-  mainTitle: 房間管理
-  subTitle: 統一查詢入口：房間 + 成員 + 逐筆流水 + 對局戰績快照
-  roomNo: 房號
+  mainTitle: 房间管理
+  subTitle: 统一查询入口：房间 + 成员 + 逐笔流水 + 对局战绩快照
+  roomNo: 房号
   ownerId: 房主ID
-  status: 狀態
+  status: 状态
   waiting: 等待中
-  playing: 進行中
-  settled: 已結算
-  memberLimit: 人數上限
-  currentRound: 當前輪次
-  battleCount: 對局數
-  recordCount: 流水數
-  createdAt: 創建時間
-  selection: 選擇
+  playing: 进行中
+  settled: 已结算
+  memberLimit: 人数上限
+  currentRound: 当前轮次
+  battleCount: 对局数
+  recordCount: 流水数
+  createdAt: 创建时间
+  selection: 选择
   operation: 操作
-  viewDetail: 查看詳情
+  viewDetail: 查看详情
   search: 搜索
   reset: 重置
-  searchFold: 展開
+  searchFold: 展开
   searchUnFold: 收起
-  detailTitle: 房間詳情
-  members: 成員
+  detailTitle: 房间详情
+  members: 成员
   records: 流水
-  battles: 對局與快照
-  transfers: 清算轉賬
-  nickname: 昵稱
-  score: 分數
+  battles: 对局与快照
+  transfers: 清算转账
+  nickname: 昵称
+  score: 分数
   role: 角色
   owner: 房主
-  member: 成員
-  memberStatus: 成員狀態
+  member: 成员
+  memberStatus: 成员状态
   inRoom: 在房
   left: 已退出
-  memberSettled: 已單獨結算
-  result: 勝負
-  win: 勝
-  lose: 負
+  memberSettled: 已单独结算
+  result: 胜负
+  win: 胜
+  lose: 负
   draw: 平
-  settleType: 結算類型
-  settleBattle: 整局結算
-  settleMember: 單獨結算
-  roundNo: 輪次
-  recordType: 類型
-  typeScore: 計分
+  settleType: 结算类型
+  settleBattle: 整局结算
+  settleMember: 单独结算
+  roundNo: 轮次
+  recordType: 类型
+  typeScore: 计分
   typeExpense: 支出
   typeSettle: 清算
-  amount: 金額
-  teaFee: 茶水費
+  amount: 金额
+  teaFee: 茶水费
   targetUser: 收款方
-  remark: 備註
-  noData: 暫無數據
-  close: 關閉
+  remark: 备注
+  noData: 暂无数据
+  close: 关闭
 en:
   mainTitle: Room Management
   subTitle: 'Unified query entry: rooms + members + records + battle snapshots'
@@ -226,7 +226,7 @@ function recordTypeText(type: number): string {
   }
 }
 
-// 勝負：與結算服務 computeResult 一致（1=勝,2=負,3=平；負分一律判負）
+// 胜负：与结算服务 computeResult 一致（1=胜,2=负,3=平；负分一律判负）
 function resultText(result: number): string {
   switch (result) {
     case 1:
@@ -240,7 +240,7 @@ function resultText(result: number): string {
   }
 }
 
-// 結算類型：1=整局結算,2=單獨結算（同一成員可能有多行快照）
+// 结算类型：1=整局结算,2=单独结算（同一成员可能有多行快照）
 function settleTypeText(type: number): string {
   return type === 2 ? t('settleMember') : t('settleBattle')
 }
@@ -332,7 +332,7 @@ async function openDetail(id: number) {
   <div class="mine-layout">
     <MaProTable ref="proTableRef" :options="options" :schema="schema" />
 
-    <!-- append-to-body：抽屜掛到 body 渲染，避免被 MineAdmin 的頂部/側邊菜單（層級更高）遮住 -->
+    <!-- append-to-body：抽屉挂到 body 渲染，避免被 MineAdmin 的顶部/侧边菜单（层级更高）遮住 -->
     <el-drawer v-model="detailVisible" :title="t('detailTitle')" size="70%" :loading="detailLoading" append-to-body>
       <el-descriptions :column="3" border>
         <el-descriptions-item :label="t('roomNo')">

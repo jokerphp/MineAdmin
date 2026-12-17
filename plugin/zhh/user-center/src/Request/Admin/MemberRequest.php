@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 後台更新會員驗證（方案 §6.4）。
+ * 后台更新会员验证（方案 §6.4）。
  */
 
 namespace Plugin\Zhh\UserCenter\Request\Admin;
@@ -16,7 +16,7 @@ use Plugin\Zhh\UserCenter\Schema\MemberUserSchema;
 
 #[FormRequestAnnotation(
     schema: MemberUserSchema::class,
-    title: '更新會員',
+    title: '更新会员',
     only: ['nickname', 'avatar', 'gender', 'bio', 'phone', 'status', 'remark']
 )]
 class MemberRequest extends FormRequest
@@ -39,13 +39,13 @@ class MemberRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'nickname' => '昵稱',
-            'avatar' => '頭像',
-            'gender' => '性別',
-            'bio' => '簡介',
-            'phone' => '手機號',
-            'status' => '狀態',
-            'remark' => '備註',
+            'nickname' => '昵称',
+            'avatar' => '头像',
+            'gender' => '性别',
+            'bio' => '简介',
+            'phone' => '手机号',
+            'status' => '状态',
+            'remark' => '备注',
         ];
     }
 }

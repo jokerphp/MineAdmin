@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 後台房間管理（方案 §7.4）：房間列表 / 房間詳情（聚合）。後台僅查詢，無結算/關閉操作。
+ * 后台房间管理（方案 §7.4）：房间列表 / 房间详情（聚合）。后台仅查询，无结算/关闭操作。
  */
 
 namespace Plugin\Zhh\Scoring\Controller\Admin;
@@ -36,9 +36,9 @@ final class RoomController extends AbstractController
     #[Get(
         path: '/admin/scoring/room',
         operationId: 'scoringRoomPageList',
-        summary: '房間列表（含對局數/流水數）',
+        summary: '房间列表（含对局数/流水数）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[Permission(code: 'scoring:room:index')]
     #[PageResponse(instance: RoomSchema::class)]
@@ -56,9 +56,9 @@ final class RoomController extends AbstractController
     #[Get(
         path: '/admin/scoring/room/{id}',
         operationId: 'scoringRoomDetail',
-        summary: '房間詳情（成員/流水/對局快照聚合）',
+        summary: '房间详情（成员/流水/对局快照聚合）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[Permission(code: 'scoring:room:index')]
     #[ResultResponse(instance: new Result(data: ['room' => [], 'members' => [], 'records' => [], 'battles' => [], 'battle_members' => [], 'transfers' => []]))]

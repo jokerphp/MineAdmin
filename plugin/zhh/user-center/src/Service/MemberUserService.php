@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 會員業務服務（方案 §6.2 登錄、§6.3 個人資料、§6.5 首頁用戶數）。
+ * 会员业务服务（方案 §6.2 登录、§6.3 个人资料、§6.5 首页用户数）。
  */
 
 namespace Plugin\Zhh\UserCenter\Service;
@@ -30,12 +30,12 @@ use Plugin\Zhh\UserCenter\Support\WechatClient;
 final class MemberUserService extends IService
 {
     /**
-     * 登錄時可寫入的會員字段（方案 §6.2 請求體只有 nickname / avatar）
+     * 登录时可写入的会员字段（方案 §6.2 请求体只有 nickname / avatar）
      */
     private const LOGIN_PROFILE_FIELDS = ['nickname', 'avatar'];
 
     /**
-     * 編輯資料頁可更新字段（方案 §6.3）
+     * 编辑资料页可更新字段（方案 §6.3）
      */
     private const PROFILE_FIELDS = ['nickname', 'gender', 'bio', 'avatar', 'background'];
 
@@ -48,7 +48,7 @@ final class MemberUserService extends IService
     ) {}
 
     /**
-     * 微信一鍵登錄：首次自動註冊、再次登錄復用同一帳號（方案 §6.2）。
+     * 微信一键登录：首次自动注册、再次登录复用同一帐号（方案 §6.2）。
      *
      * @param array<string, mixed> $params
      * @return array{token: string, refresh_token: string, expire_at: int, user: array<string, mixed>}
@@ -68,7 +68,7 @@ final class MemberUserService extends IService
                 'nickname' => (string) ($params['nickname'] ?? ''),
                 'avatar' => $this->normalizeAvatar((string) ($params['avatar'] ?? '')),
             ]);
-            // 新增會員：首頁用戶數緩存即時失效（方案 §6.5.2）
+            // 新增会员：首页用户数缓存即时失效（方案 §6.5.2）
             $this->clearUserCountCache($app->app_id);
         }
 
@@ -76,10 +76,10 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 微信靜默登錄（冷啟動自動登錄）：本地登錄態丟失（用戶刪除小程序 / 長期未進入致 token 失效）時，
-     * 用 code 換 openid 判斷該會員是否已使用過本小程序。
+     * 微信静默登录（冷启动自动登录）：本地登录态丢失（用户删除小程序 / 长期未进入致 token 失效）时，
+     * 用 code 换 openid 判断该会员是否已使用过本小程序。
      *
-     * 已註冊：直接復用原帳號簽發令牌，前端無需再填資料；未註冊：**不建號**，返回 registered=false 交回前端走原有登錄流程。
+     * 已注册：直接复用原帐号签发令牌，前端无需再填资料；未注册：**不建号**，返回 registered=false 交回前端走原有登录流程。
      *
      * @param array<string, mixed> $params
      * @return array{registered: bool, token?: string, refresh_token?: string, expire_at?: int, user?: array<string, mixed>}
@@ -97,7 +97,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 登出：token 加入黑名單（方案 §6.2）。
+     * 登出：token 加入黑名单（方案 §6.2）。
      */
     public function logout(UnencryptedToken $token): void
     {
@@ -105,7 +105,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 刷新 token（沿用 MineAdmin 的做法：舊 token 進黑名單，簽發新的一對）。
+     * 刷新 token（沿用 MineAdmin 的做法：旧 token 进黑名单，签发新的一对）。
      *
      * @return array{token: string, refresh_token: string, expire_at: int}
      */
@@ -122,7 +122,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 更新個人資料，返回最新會員資料（方案 §6.3）。
+     * 更新个人资料，返回最新会员资料（方案 §6.3）。
      *
      * @param array<string, mixed> $data
      * @return array<string, mixed>
@@ -140,7 +140,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 對外輸出的會員資料（首頁/我的/編輯資料共用同一份結構，方案 §6.2、§6.3）。
+     * 对外输出的会员资料（首页/我的/编辑资料共用同一份结构，方案 §6.2、§6.3）。
      *
      * @return array<string, mixed>
      */
@@ -160,7 +160,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 首頁用戶數：讀路徑只讀緩存，未命中才用單飛鎖回源一次（方案 §6.5.3）。
+     * 首页用户数：读路径只读缓存，未命中才用单飞锁回源一次（方案 §6.5.3）。
      *
      * @return array{count: int}
      */
@@ -186,7 +186,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 會員增刪改後即時失效用戶數緩存（方案 §6.5.2 寫操作即時失效）。
+     * 会员增删改后即时失效用户数缓存（方案 §6.5.2 写操作即时失效）。
      */
     public function clearUserCountCache(string $appId): void
     {
@@ -194,7 +194,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 後台：會員詳情（方案 §6.4）。
+     * 后台：会员详情（方案 §6.4）。
      *
      * @return array<string, mixed>
      */
@@ -202,14 +202,14 @@ final class MemberUserService extends IService
     {
         $member = $this->repository->findById($id);
         if (! $member instanceof MemberUser) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '會員不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '会员不存在');
         }
 
         return $member->toArray();
     }
 
     /**
-     * 後台：更新會員（含停用/啟用，方案 §6.4）。
+     * 后台：更新会员（含停用/启用，方案 §6.4）。
      *
      * @param array<string, mixed> $data
      */
@@ -217,21 +217,21 @@ final class MemberUserService extends IService
     {
         $member = $this->repository->findById($id);
         if (! $member instanceof MemberUser) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '會員不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '会员不存在');
         }
 
         if ($data !== []) {
             $this->repository->updateById($id, $data);
         }
 
-        // 停用/啟用會改變用戶數統計口徑 → 即時失效（方案 §6.5.2）
+        // 停用/启用会改变用户数统计口径 → 即时失效（方案 §6.5.2）
         if (array_key_exists('status', $data)) {
             $this->clearUserCountCache((string) $member->app_id);
         }
     }
 
     /**
-     * 後台：批量刪除會員（軟刪除），返回刪除條數（方案 §6.4）。
+     * 后台：批量删除会员（软删除），返回删除条数（方案 §6.4）。
      *
      * @param int[] $ids
      */
@@ -245,7 +245,7 @@ final class MemberUserService extends IService
         $appIds = $this->repository->findAppIdsByIds($ids);
         $count = $this->repository->deleteById($ids);
 
-        // 刪除會員會改變用戶數 → 即時失效（方案 §6.5.2）。循環內僅操作 Redis，無數據庫操作。
+        // 删除会员会改变用户数 → 即时失效（方案 §6.5.2）。循环内仅操作 Redis，无数据库操作。
         foreach ($appIds as $appId) {
             $this->clearUserCountCache($appId);
         }
@@ -254,7 +254,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 校驗應用合法性 + 用微信 code 換取會話，並緩存 session_key（不入庫，方案 §6.2）。
+     * 校验应用合法性 + 用微信 code 换取会话，并缓存 session_key（不入库，方案 §6.2）。
      *
      * @param array<string, mixed> $params
      * @return array{0: MemberApp, 1: array{openid: string, session_key: string, unionid: string}}
@@ -263,7 +263,7 @@ final class MemberUserService extends IService
     {
         $app = $this->memberAppRepository->findEnabledByAppId((string) $params['app_id']);
         if ($app === null) {
-            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '應用不存在或已停用');
+            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '应用不存在或已停用');
         }
 
         $session = $this->wechatClient->code2session($app, (string) $params['code']);
@@ -273,7 +273,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 記錄本次登錄（次數 / 時間 / IP）。
+     * 记录本次登录（次数 / 时间 / IP）。
      */
     private function touchLogin(MemberUser $user, string $ip): MemberUser
     {
@@ -286,7 +286,7 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 簽發令牌（access + refresh）並附帶會員資料。
+     * 签发令牌（access + refresh）并附带会员资料。
      *
      * @return array{token: string, refresh_token: string, expire_at: int, user: array<string, mixed>}
      */
@@ -303,13 +303,13 @@ final class MemberUserService extends IService
     }
 
     /**
-     * 首次登錄時上報的頭像落地規則（方案 §6.2 / §9.3）：
+     * 首次登录时上报的头像落地规则（方案 §6.2 / §9.3）：
      *
-     * 1. **微信頭像鏈接**（如 `https://thirdwx.qlogo.cn/...`）與本站已上傳地址（`{APP_URL}/uploads/...`）
-     *    本身就是可長期訪問的 URL，直接存鏈接，**不轉存為本地文件**；
-     * 2. **微信本地臨時路徑**（`open-type="chooseAvatar"` / `chooseImage` 返回的 `wxfile://…`、`http://tmp/…`）
-     *    僅在用戶端有效，服務端無法訪問，一律不入庫（存空串）；
-     *    用戶端應在登錄成功後（拿到 token）再調 `POST /api/v1/user/upload` 上傳並用 `PUT /api/v1/user/profile` 回寫。
+     * 1. **微信头像链接**（如 `https://thirdwx.qlogo.cn/...`）与本站已上传地址（`{APP_URL}/uploads/...`）
+     *    本身就是可长期访问的 URL，直接存链接，**不转存为本地文件**；
+     * 2. **微信本地临时路径**（`open-type="chooseAvatar"` / `chooseImage` 返回的 `wxfile://…`、`http://tmp/…`）
+     *    仅在用户端有效，服务端无法访问，一律不入库（存空串）；
+     *    用户端应在登录成功后（拿到 token）再调 `POST /api/v1/user/upload` 上传并用 `PUT /api/v1/user/profile` 回写。
      */
     private function normalizeAvatar(string $avatar): string
     {

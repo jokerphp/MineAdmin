@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 後台應用 CRUD 驗證（方案 §6.4）。
+ * 后台应用 CRUD 验证（方案 §6.4）。
  */
 
 namespace Plugin\Zhh\UserCenter\Request\Admin;
@@ -17,7 +17,7 @@ use Plugin\Zhh\UserCenter\Schema\MemberAppSchema;
 
 #[FormRequestAnnotation(
     schema: MemberAppSchema::class,
-    title: '應用（小程序）管理',
+    title: '应用（小程序）管理',
     only: ['app_id', 'app_name', 'app_type', 'wechat_appid', 'wechat_secret', 'status', 'remark']
 )]
 class MemberAppRequest extends FormRequest
@@ -46,13 +46,13 @@ class MemberAppRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'app_id' => '應用標識',
-            'app_name' => '應用名稱',
-            'app_type' => '應用類型',
+            'app_id' => '应用标识',
+            'app_name' => '应用名称',
+            'app_type' => '应用类型',
             'wechat_appid' => '微信小程序appid',
             'wechat_secret' => '微信小程序secret',
-            'status' => '狀態',
-            'remark' => '備註',
+            'status' => '状态',
+            'remark' => '备注',
         ];
     }
 }

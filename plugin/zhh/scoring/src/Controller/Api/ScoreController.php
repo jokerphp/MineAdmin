@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 計分 / 支出接口（方案 §7.2）。
+ * 计分 / 支出接口（方案 §7.2）。
  */
 
 namespace Plugin\Zhh\Scoring\Controller\Api;
@@ -35,11 +35,11 @@ final class ScoreController extends AbstractController
     #[Post(
         path: '/api/v1/room/record',
         operationId: 'ScoringRoomRecord',
-        summary: '新增計分（轉賬式零和）',
+        summary: '新增计分（转账式零和）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
-    #[RequestBody(content: new JsonContent(ref: RecordRequest::class, title: '新增計分'))]
+    #[RequestBody(content: new JsonContent(ref: RecordRequest::class, title: '新增计分'))]
     #[ResultResponse(instance: new Result())]
     public function record(RecordRequest $request): Result
     {
@@ -51,9 +51,9 @@ final class ScoreController extends AbstractController
     #[Post(
         path: '/api/v1/room/expense',
         operationId: 'ScoringRoomExpense',
-        summary: '新增支出（茶水費）',
+        summary: '新增支出（茶水费）',
         security: [['Bearer' => [], 'ApiKey' => []]],
-        tags: ['計分業務']
+        tags: ['计分业务']
     )]
     #[RequestBody(content: new JsonContent(ref: ExpenseRequest::class, title: '新增支出'))]
     #[ResultResponse(instance: new Result())]

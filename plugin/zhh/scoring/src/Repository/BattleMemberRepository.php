@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 對局成員快照數據倉庫（方案 §7.3 快照寫入、§7.3 個人統計聚合）。
+ * 对局成员快照数据仓库（方案 §7.3 快照写入、§7.3 个人统计聚合）。
  */
 
 namespace Plugin\Zhh\Scoring\Repository;
@@ -41,7 +41,7 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 對局全部快照（結算結果展示；同一成員可能多行，方案 §5.2）。
+     * 对局全部快照（结算结果展示；同一成员可能多行，方案 §5.2）。
      */
     public function listByBattle(int $battleId): Collection
     {
@@ -52,7 +52,7 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 多個對局的全部快照（後台房間詳情一次取齊，避免循環內查庫，方案 §7.4）。
+     * 多个对局的全部快照（后台房间详情一次取齐，避免循环内查库，方案 §7.4）。
      *
      * @param int[] $battleIds
      */
@@ -70,9 +70,9 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 各成員在本局的最後一次結算時間（分段口徑的邊界，方案 §7.3 v1.5）：一次 GROUP BY。
+     * 各成员在本局的最后一次结算时间（分段口径的边界，方案 §7.3 v1.5）：一次 GROUP BY。
      *
-     * @return array<int, string> [user_id => 最後結算時間]
+     * @return array<int, string> [user_id => 最后结算时间]
      */
     public function lastSettledAtByBattle(int $battleId): array
     {
@@ -85,7 +85,7 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 本人是否為該對局參與者（對局詳情/結算結果權限校驗，方案 §7.3）。
+     * 本人是否为该对局参与者（对局详情/结算结果权限校验，方案 §7.3）。
      */
     public function isParticipant(int $battleId, int $userId): bool
     {
@@ -96,7 +96,7 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 我的戰績：按結算時間倒序分頁（一次查詢，附加資料由 Service 批量補齊）。
+     * 我的战绩：按结算时间倒序分页（一次查询，附加资料由 Service 批量补齐）。
      */
     public function pageByUser(int $userId, int $page, int $size): array
     {
@@ -108,7 +108,7 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 個人統計：取本人全部結算快照的分數與結果（一次查詢，聚合在內存完成，方案 §7.3）。
+     * 个人统计：取本人全部结算快照的分数与结果（一次查询，聚合在内存完成，方案 §7.3）。
      */
     public function statsRows(int $userId): Collection
     {
@@ -118,10 +118,10 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 我在多個對局的快照分求和（我的房間列表展示「我的得分」，一次 GROUP BY 查詢）。
+     * 我在多个对局的快照分求和（我的房间列表展示「我的得分」，一次 GROUP BY 查询）。
      *
      * @param int[] $battleIds
-     * @return array<int, string> [battle_id => 我在該對局的累計得分]
+     * @return array<int, string> [battle_id => 我在该对局的累计得分]
      */
     public function sumScoreByUserAndBattles(int $userId, array $battleIds): array
     {
@@ -139,9 +139,9 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 對局各成員的快照分合計（房間頁已結束時展示最終得分，一次 GROUP BY）。
+     * 对局各成员的快照分合计（房间页已结束时展示最终得分，一次 GROUP BY）。
      *
-     * @return array<int, string> [user_id => 該對局累計得分]
+     * @return array<int, string> [user_id => 该对局累计得分]
      */
     public function sumScoreByBattle(int $battleId): array
     {
@@ -154,7 +154,7 @@ final class BattleMemberRepository extends IRepository
     }
 
     /**
-     * 個人/對局維度的快照分求和（含重入多次快照，方案 §7.3 累計總分口徑）。
+     * 个人/对局维度的快照分求和（含重入多次快照，方案 §7.3 累计总分口径）。
      */
     public function sumScoreByUser(int $userId): string
     {

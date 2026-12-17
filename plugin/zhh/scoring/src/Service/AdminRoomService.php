@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 後台房間管理（方案 §7.4）：統一查詢入口——房間列表（含對局數/流水數）+ 房間詳情聚合（成員/流水/對局快照/清算）。
- * 所有列表均為「一次查詢 + 內存合併」，不在循環內操作數據庫。
+ * 后台房间管理（方案 §7.4）：统一查询入口——房间列表（含对局数/流水数）+ 房间详情聚合（成员/流水/对局快照/清算）。
+ * 所有列表均为「一次查询 + 内存合并」，不在循环内操作数据库。
  */
 
 namespace Plugin\Zhh\Scoring\Service;
@@ -36,7 +36,7 @@ final class AdminRoomService extends IService
     ) {}
 
     /**
-     * 房間列表：分頁 + 行內對局數/流水數（兩次 GROUP BY 聚合，方案 §7.4）。
+     * 房间列表：分页 + 行内对局数/流水数（两次 GROUP BY 聚合，方案 §7.4）。
      *
      * @param array<string, mixed> $params
      * @return array<string, mixed>
@@ -65,7 +65,7 @@ final class AdminRoomService extends IService
     }
 
     /**
-     * 房間詳情聚合：房間 + 成員 + 逐筆流水 + 對局（含快照與清算方案）（方案 §7.4）。
+     * 房间详情聚合：房间 + 成员 + 逐笔流水 + 对局（含快照与清算方案）（方案 §7.4）。
      *
      * @return array<string, mixed>
      */
@@ -73,7 +73,7 @@ final class AdminRoomService extends IService
     {
         $room = $this->repository->findById($roomId);
         if (! $room instanceof Room) {
-            throw new BusinessException(ResultCode::NOT_FOUND, '房間不存在');
+            throw new BusinessException(ResultCode::NOT_FOUND, '房间不存在');
         }
 
         $battles = $this->battleRepository->listByRoom($roomId);

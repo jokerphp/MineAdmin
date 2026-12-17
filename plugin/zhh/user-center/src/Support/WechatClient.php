@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/user-center plugin.
  *
- * 微信小程式接口封裝（方案 §6.2）：jscode2session 換取 openid/session_key。
- * session_key 只存 Redis 不落庫（方案 §5.1、§12）。
+ * 微信小程式接口封装（方案 §6.2）：jscode2session 换取 openid/session_key。
+ * session_key 只存 Redis 不落库（方案 §5.1、§12）。
  */
 
 namespace Plugin\Zhh\UserCenter\Support;
@@ -21,56 +21,56 @@ use Plugin\Zhh\UserCenter\Model\MemberApp;
 class WechatClient
 {
     /**
-     * 微信登錄憑證校驗接口
+     * 微信登录凭证校验接口
      */
     private const CODE2SESSION_URL = 'https://api.weixin.qq.com/sns/jscode2session';
 
     /**
-     * 應用憑證接口（取 access_token）
+     * 应用凭证接口（取 access_token）
      */
     private const ACCESS_TOKEN_URL = 'https://api.weixin.qq.com/cgi-bin/token';
 
     /**
-     * 不限量小程序碼接口（方案 §7.3 房間邀請）
+     * 不限量小程序码接口（方案 §7.3 房间邀请）
      */
     private const UNLIMITED_QRCODE_URL = 'https://api.weixin.qq.com/wxa/getwxacodeunlimit';
 
     /**
-     * session_key 緩存時長（秒）。假設值：微信未公佈固定有效期，此處按 7 天緩存，過期後由前端重新 uni.login 換取。
+     * session_key 缓存时长（秒）。假设值：微信未公布固定有效期，此处按 7 天缓存，过期后由前端重新 uni.login 换取。
      */
     private const SESSION_KEY_TTL = 604800;
 
     private const SESSION_KEY_PREFIX = 'uc:session_key:';
 
     /**
-     * access_token 緩存時長（秒）：微信有效期 7200，提前 200 秒過期以避開邊界
+     * access_token 缓存时长（秒）：微信有效期 7200，提前 200 秒过期以避开边界
      */
     private const ACCESS_TOKEN_TTL = 7000;
 
     private const ACCESS_TOKEN_PREFIX = 'uc:wx_access_token:';
 
     /**
-     * 程序自產資源磁盤（config/autoload/file.php）：root = storage/resources，公開前綴 = {APP_URL}/resources
+     * 程序自产资源磁盘（config/autoload/file.php）：root = storage/resources，公开前缀 = {APP_URL}/resources
      */
     private const RESOURCE_DISK = 'resources';
 
     /**
-     * 小程序碼存放子目錄：resources/qrcode/{日期}/{房號}.png
+     * 小程序码存放子目录：resources/qrcode/{日期}/{房号}.png
      */
     private const QRCODE_DIR = 'qrcode';
 
     /**
-     * 房間小程序碼緩存：一個哈希存所有房間，field = {app_id}:{房號}
+     * 房间小程序码缓存：一个哈希存所有房间，field = {app_id}:{房号}
      */
     private const QRCODE_CACHE_KEY = 'room-qrcode';
 
     /**
-     * 房間小程序碼有效期（秒）：30 分鐘，過期後重新生成
+     * 房间小程序码有效期（秒）：30 分钟，过期后重新生成
      */
     private const QRCODE_TTL = 1800;
 
     /**
-     * 資源目錄權限：與 storage/resources、storage/uploads 既有目錄保持一致（www 755）
+     * 资源目录权限：与 storage/resources、storage/uploads 既有目录保持一致（www 755）
      */
     private const PUBLIC_DIR_PERMISSIONS = 0755;
 
@@ -82,7 +82,7 @@ class WechatClient
     ) {}
 
     /**
-     * code 換取 openid / session_key / unionid。
+     * code 换取 openid / session_key / unionid。
      *
      * @param array{openid: string, session_key: string, unionid: string} $result
      */
@@ -103,7 +103,7 @@ class WechatClient
             $message = is_array($result) ? (string) ($result['errmsg'] ?? '') : '';
             throw new BusinessException(
                 ResultCode::UNPROCESSABLE_ENTITY,
-                $message === '' ? '微信登錄失敗' : '微信登錄失敗：' . $message
+                $message === '' ? '微信登录失败' : '微信登录失败：' . $message
             );
         }
 
@@ -115,7 +115,7 @@ class WechatClient
     }
 
     /**
-     * 緩存 session_key（不入庫）。
+     * 缓存 session_key（不入库）。
      */
     public function cacheSessionKey(string $appId, string $openid, string $sessionKey): void
     {
@@ -127,7 +127,7 @@ class WechatClient
     }
 
     /**
-     * 取小程式 access_token（Redis 緩存 7000s；微信有效期 7200s）。
+     * 取小程式 access_token（Redis 缓存 7000s；微信有效期 7200s）。
      */
     public function accessToken(MemberApp $app): string
     {
@@ -150,7 +150,7 @@ class WechatClient
             $message = is_array($result) ? (string) ($result['errmsg'] ?? '') : '';
             throw new BusinessException(
                 ResultCode::UNPROCESSABLE_ENTITY,
-                $message === '' ? '獲取微信 access_token 失敗' : '獲取微信 access_token 失敗：' . $message
+                $message === '' ? '获取微信 access_token 失败' : '获取微信 access_token 失败：' . $message
             );
         }
 
@@ -161,13 +161,13 @@ class WechatClient
     }
 
     /**
-     * 生成不限量小程序碼（方案 §7.3 房間邀請），返回可直接訪問的圖片 URL。
+     * 生成不限量小程序码（方案 §7.3 房间邀请），返回可直接访问的图片 URL。
      *
-     * 缓存策略：Redis 哈希 `room-qrcode` 集中存放所有房間的小程序碼，
-     * field = `{app_id}:{房號}`，value = `{"url":..., "ts":...}`；每個房間的碼有效期 30 分鐘，
-     * 有效期內重複點擊「邀請好友」直接複用同一張，不再請求微信、也不產生新文件。
+     * 缓存策略：Redis 哈希 `room-qrcode` 集中存放所有房间的小程序码，
+     * field = `{app_id}:{房号}`，value = `{"url":..., "ts":...}`；每个房间的码有效期 30 分钟，
+     * 有效期内重复点击「邀请好友」直接复用同一张，不再请求微信、也不产生新文件。
      *
-     * 文件命名：`qrcode/{日期}/{房號}.png`（同一房間當天重複生成會覆蓋同一張，避免文件堆積）。
+     * 文件命名：`qrcode/{日期}/{房号}.png`（同一房间当天重复生成会覆盖同一张，避免文件堆积）。
      */
     public function getUnlimitedQRCode(MemberApp $app, string $scene, string $page, string $roomNo): string
     {
@@ -190,17 +190,17 @@ class WechatClient
 
         $body = (string) $response->getBody();
 
-        // 失敗時微信返回 JSON（errcode/errmsg），成功時返回 PNG 二進制
+        // 失败时微信返回 JSON（errcode/errmsg），成功时返回 PNG 二进制
         $error = json_decode($body, true);
         if (is_array($error) && ! empty($error['errcode'])) {
             throw new BusinessException(
                 ResultCode::UNPROCESSABLE_ENTITY,
-                '生成小程序碼失敗：' . (string) ($error['errmsg'] ?? (string) $error['errcode'])
+                '生成小程序码失败：' . (string) ($error['errmsg'] ?? (string) $error['errcode'])
             );
         }
 
         if ($body === '') {
-            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '生成小程序碼失敗：微信未返回圖片數據');
+            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, '生成小程序码失败：微信未返回图片数据');
         }
 
         $path = self::QRCODE_DIR . '/' . date('Y-m-d') . '/' . $roomNo . '.png';
@@ -211,7 +211,7 @@ class WechatClient
 
         $url = $filesystem->publicUrl($path);
 
-        // 写入 room-qrcode 哈希：value 自带时间戳，按 30 分鐘判定單個房間是否過期
+        // 写入 room-qrcode 哈希：value 自带时间戳，按 30 分钟判定单个房间是否过期
         $this->redis->hSet(
             self::QRCODE_CACHE_KEY,
             $field,
@@ -223,7 +223,7 @@ class WechatClient
     }
 
     /**
-     * 讀取有效的房間小程序碼緩存（未過期才返回，過期返回空串）。
+     * 读取有效的房间小程序码缓存（未过期才返回，过期返回空串）。
      */
     private function cachedQrcodeUrl(string $field): string
     {
@@ -253,12 +253,12 @@ class WechatClient
     }
 
     /**
-     * 補齊資源目錄權限，避免 nginx 因目錄 700 讀不到圖片（403）。
+     * 补齐资源目录权限，避免 nginx 因目录 700 读不到图片（403）。
      *
-     * Flysystem 建目錄時只調 mkdir($dir, 0755, true)，而 mkdir 的 mode 會被進程 umask 掩掉：
-     * 進程 umask 為 077 時 0755 & ~077 = 0700（文件同理 0600，但文件由 visibility=public 的
-     * setVisibility 走 chmod 修正，目錄不會）。chmod 不受 umask 影響，故寫完後逐級補成 0755。
-     * Windows 下 chmod 無意義，本地開發直接跳過。
+     * Flysystem 建目录时只调 mkdir($dir, 0755, true)，而 mkdir 的 mode 会被进程 umask 掩掉：
+     * 进程 umask 为 077 时 0755 & ~077 = 0700（文件同理 0600，但文件由 visibility=public 的
+     * setVisibility 走 chmod 修正，目录不会）。chmod 不受 umask 影响，故写完后逐级补成 0755。
+     * Windows 下 chmod 无意义，本地开发直接跳过。
      */
     private function chmodPublicDirectory(string $relativeDir): void
     {

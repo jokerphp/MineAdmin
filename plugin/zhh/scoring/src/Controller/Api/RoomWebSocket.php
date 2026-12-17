@@ -4,19 +4,19 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * WebSocket 控制器（方案 §10.3）：連接鑒權、房間訂閱、心跳與取消訂閱。
- * 連接地址：`ws://{host}:9502/ws/room?token=xxx&room_id=123`（方案 §10.5，統一 /ws/ 前綴）。
+ * WebSocket 控制器（方案 §10.3）：连接鉴权、房间订阅、心跳与取消订阅。
+ * 连接地址：`ws://{host}:9502/ws/room?token=xxx&room_id=123`（方案 §10.5，统一 /ws/ 前缀）。
  *
- * 分發機制（已核對 hyperf/websocket-server 源碼）：握手時 `Hyperf\WebSocketServer\Server::onHandShake()`
- * 先跑路由分派，再從 `CoreMiddleware::HANDLER_NAME` 取本類類名存入 FdCollector；
- * 之後 `onMessage` / `onClose` / `deferOnOpen` 才用容器取實例並呼叫對應介面方法。
- * 因此**必須在路由中把 `/ws/room` 指向本類**（見 `config/routes.php` 的 `Router::addServer('ws', ...)`），
- * 否則握手只會印 "WebSocket handshake failed, because the class does not exists."，三個回調都不會被呼叫。
+ * 分发机制（已核对 hyperf/websocket-server 源码）：握手时 `Hyperf\WebSocketServer\Server::onHandShake()`
+ * 先跑路由分派，再从 `CoreMiddleware::HANDLER_NAME` 取本类类名存入 FdCollector；
+ * 之后 `onMessage` / `onClose` / `deferOnOpen` 才用容器取实例并呼叫对应介面方法。
+ * 因此**必须在路由中把 `/ws/room` 指向本类**（见 `config/routes.php` 的 `Router::addServer('ws', ...)`），
+ * 否则握手只会印 "WebSocket handshake failed, because the class does not exists."，三个回调都不会被呼叫。
  *
- * 接口注意：`OnOpenInterface` / `OnMessageInterface` / `OnCloseInterface` 位於 `Hyperf\Contract\`
- * （`hyperf/websocket-server` 套件下沒有 Contract 目錄），且三個方法的 `$server` / `$request` / `$frame`
- * 參數**在介面中沒有型別宣告**——實作時加上型別即為縮窄參數型別，會觸發 PHP Fatal error，
- * 故這裡保持無型別並以 PHPDoc 標註，由 `workerId()` 自行容錯取值。
+ * 接口注意：`OnOpenInterface` / `OnMessageInterface` / `OnCloseInterface` 位于 `Hyperf\Contract\`
+ * （`hyperf/websocket-server` 套件下没有 Contract 目录），且三个方法的 `$server` / `$request` / `$frame`
+ * 参数**在介面中没有型别宣告**——实作时加上型别即为缩窄参数型别，会触发 PHP Fatal error，
+ * 故这里保持无型别并以 PHPDoc 标注，由 `workerId()` 自行容错取值。
  */
 
 namespace Plugin\Zhh\Scoring\Controller\Api;
@@ -47,8 +47,8 @@ class RoomWebSocket implements OnOpenInterface, OnMessageInterface, OnCloseInter
     ) {}
 
     /**
-     * @param Server $server Swoole WebSocket 服務器
-     * @param Request $request 握手請求（含 fd 與 query 參數）
+     * @param Server $server Swoole WebSocket 服务器
+     * @param Request $request 握手请求（含 fd 与 query 参数）
      */
     public function onOpen($server, $request): void
     {
@@ -59,7 +59,7 @@ class RoomWebSocket implements OnOpenInterface, OnMessageInterface, OnCloseInter
 
         $userId = $this->resolveUserId($token);
         if ($userId === 0 || $roomId <= 0 || ! $this->isRoomMember($roomId, $userId)) {
-            // 鑒權失敗：直接關閉連接（小程序會依請求層重新登錄）
+            // 鉴权失败：直接关闭连接（小程序会依请求层重新登录）
             $this->sender->disconnect($fd);
             return;
         }
@@ -74,8 +74,8 @@ class RoomWebSocket implements OnOpenInterface, OnMessageInterface, OnCloseInter
     }
 
     /**
-     * @param Server $server Swoole WebSocket 服務器
-     * @param Frame $frame 上行數據幀
+     * @param Server $server Swoole WebSocket 服务器
+     * @param Frame $frame 上行数据帧
      */
     public function onMessage($server, $frame): void
     {
@@ -109,16 +109,16 @@ class RoomWebSocket implements OnOpenInterface, OnMessageInterface, OnCloseInter
     }
 
     /**
-     * @param Server $server Swoole WebSocket 服務器
+     * @param Server $server Swoole WebSocket 服务器
      */
     public function onClose($server, int $fd, int $reactorId): void
     {
-        // 經 fd → room 索引精準清理；索引缺失時連接視圖依 TTL 自動過期
+        // 经 fd → room 索引精准清理；索引缺失时连接视图依 TTL 自动过期
         $this->connectionStore->unbindFd($this->workerId($server), $fd);
     }
 
     /**
-     * 從連接 URL 的 token 解析會員 ID（方案 §12：身份一律取自 JWT）。
+     * 从连接 URL 的 token 解析会员 ID（方案 §12：身份一律取自 JWT）。
      */
     private function resolveUserId(string $token): int
     {
@@ -128,7 +128,7 @@ class RoomWebSocket implements OnOpenInterface, OnMessageInterface, OnCloseInter
 
         try {
             $jwt = $this->jwtFactory->get('default');
-            // 方法名依 Mine\Jwt\JwtInterface：解析 access token 為 parserAccessToken（無 parserToken）
+            // 方法名依 Mine\Jwt\JwtInterface：解析 access token 为 parserAccessToken（无 parserToken）
             $parsed = $jwt->parserAccessToken($token);
             if ($jwt->hasBlackList($parsed)) {
                 return 0;
@@ -150,7 +150,7 @@ class RoomWebSocket implements OnOpenInterface, OnMessageInterface, OnCloseInter
     }
 
     /**
-     * 取當前 worker 編號；介面參數允許 Swoole 與 Swow 兩種服務器物件，故容錯取值。
+     * 取当前 worker 编号；介面参数允许 Swoole 与 Swow 两种服务器物件，故容错取值。
      */
     private function workerId(mixed $server): int
     {

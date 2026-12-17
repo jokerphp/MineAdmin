@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 房間 ID 入參驗證（詳情/離開/邀請等，方案 §7.2）。
+ * 房间 ID 入参验证（详情/离开/邀请等，方案 §7.2）。
  */
 
 namespace Plugin\Zhh\Scoring\Request\Api;
@@ -26,7 +26,7 @@ class RoomIdRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'room_id' => '房間ID',
+            'room_id' => '房间ID',
         ];
     }
 }

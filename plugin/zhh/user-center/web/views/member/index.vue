@@ -35,40 +35,40 @@ zh_CN:
   cancel: 取消
   ok: 确定
 zh_TW:
-  mainTitle: 會員管理
-  subTitle: 微信小程式會員（member_user），支持昵稱/openid/狀態篩選
-  appId: 應用標識
+  mainTitle: 会员管理
+  subTitle: 微信小程式会员（member_user），支持昵称/openid/状态筛选
+  appId: 应用标识
   openid: openid
-  nickname: 昵稱
-  avatar: 頭像
-  gender: 性別
-  bio: 簡介
-  phone: 手機號
-  status: 狀態
+  nickname: 昵称
+  avatar: 头像
+  gender: 性别
+  bio: 简介
+  phone: 手机号
+  status: 状态
   normal: 正常
   disabled: 停用
   unknown: 未知
   male: 男
   female: 女
-  loginCount: 登錄次數
-  lastLoginAt: 最後登錄
-  createdAt: 註冊時間
-  remark: 備註
-  selection: 選擇
+  loginCount: 登录次数
+  lastLoginAt: 最后登录
+  createdAt: 注册时间
+  remark: 备注
+  selection: 选择
   operation: 操作
-  edit: 編輯
-  delete: 刪除
-  editTitle: 編輯會員
-  deleteSelected: 批量刪除
-  deleteConfirm: 確定刪除選中的會員嗎？
-  deleteSuccess: 刪除成功
+  edit: 编辑
+  delete: 删除
+  editTitle: 编辑会员
+  deleteSelected: 批量删除
+  deleteConfirm: 确定删除选中的会员吗？
+  deleteSuccess: 删除成功
   updateSuccess: 更新成功
   search: 搜索
   reset: 重置
-  searchFold: 展開
+  searchFold: 展开
   searchUnFold: 收起
   cancel: 取消
-  ok: 確定
+  ok: 确定
 en:
   mainTitle: Member Management
   subTitle: WeChat mini program members (member_user)

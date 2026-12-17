@@ -2,7 +2,7 @@
     "name": "zhh/scoring",
     "version": "1.0.0",
     "type": "mixed",
-    "description": "打牌記賬計分業務插件：房間、計分、結算、戰績與即時推送",
+    "description": "打牌记账计分业务插件：房间、计分、结算、战绩与即时推送",
     "author": [
         {
             "name": "zhh",

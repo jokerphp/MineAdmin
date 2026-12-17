@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * This file is part of the zhh/scoring plugin.
  *
- * 結算清算轉賬方案數據倉庫（方案 §7.3）：全端展示統一讀本表。
+ * 结算清算转账方案数据仓库（方案 §7.3）：全端展示统一读本表。
  */
 
 namespace Plugin\Zhh\Scoring\Repository;
@@ -44,7 +44,7 @@ final class SettleTransferRepository extends IRepository
     }
 
     /**
-     * 房間全部清算轉賬（後台房間詳情聚合展示，方案 §7.4）。
+     * 房间全部清算转账（后台房间详情聚合展示，方案 §7.4）。
      */
     public function listByRoom(int $roomId): Collection
     {
@@ -55,7 +55,7 @@ final class SettleTransferRepository extends IRepository
     }
 
     /**
-     * 對局清算方案，按時間升序（結算結果頁，方案 §7.3）。
+     * 对局清算方案，按时间升序（结算结果页，方案 §7.3）。
      */
     public function listByBattle(int $battleId): Collection
     {
@@ -66,12 +66,12 @@ final class SettleTransferRepository extends IRepository
     }
 
     /**
-     * 本段清算淨流入（方案 §7.3 v1.5「快照分與排名的修正」）：[user_id => 本段已收 − 本段已付]。
+     * 本段清算净流入（方案 §7.3 v1.5「快照分与排名的修正」）：[user_id => 本段已收 − 本段已付]。
      *
-     * 分段口徑：只計「晚於本人上次 settled_at」的清算轉賬（從未結算者全量計入），
-     * 避免重入者第二次快照與已固化快照雙計。
+     * 分段口径：只计「晚于本人上次 settled_at」的清算转账（从未结算者全量计入），
+     * 避免重入者第二次快照与已固化快照双计。
      *
-     * 共 2 條 SQL（轉賬一次 + 最後結算時間一次），聚合在內存完成。
+     * 共 2 条 SQL（转账一次 + 最后结算时间一次），聚合在内存完成。
      *
      * @return array<int, string>
      */
@@ -94,7 +94,7 @@ final class SettleTransferRepository extends IRepository
             $amount = (string) $transfer->amount;
             $at = (string) $transfer->created_at->toDateTimeString();
 
-            // 收款方：只有晚於其上次結算時間的清算才計入本段
+            // 收款方：只有晚于其上次结算时间的清算才计入本段
             if (! isset($lastSettled[$toId]) || $at > (string) $lastSettled[$toId]) {
                 $net[$toId] = bcadd($net[$toId] ?? '0', $amount, 2);
             }
